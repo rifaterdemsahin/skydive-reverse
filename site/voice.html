@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice setup · Skydive Reverse</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><nav><a class="brand" href="/">🪂 Skydive Reverse</a>
+<a href="/">🏠 Home</a>
+<a href="/freefall.html">🚀 Freefall setup</a>
+<a href="/voice.html" class="on">🎙️ Voice</a>
+<a href="/errors.html">🧯 Errors</a>
+<a href="/install.html" >🛠️ Install guide</a>
+<a href="/pros-cons.html" >⚖️ Pros &amp; cons</a>
+<a href="/compare.html" >🪂 vs Skydive</a>
+<a href="/capabilities.html" >🧰 Capabilities</a>
+<a href="/usecases.html" >💡 Use cases</a>
+</nav></header><main>
+<p class="tag">🎙️ Step 3 of the Freefall setup · "Talk to it"</p>
+<h1>🎙️ Talk to Freefall: voice setup</h1>
+<p class="lead">This is Freefall's voice step as it ran on a real Mac on 21 Dec 2026. Your speech is turned into text on your Mac. Only that text goes to your model, so <b>voice only works once the model key works</b> (see <a href="/errors.html">Errors</a>).</p>
+
+<h2>🗺️ Where things stand</h2>
+<table><tr><th>Item</th><th>Status</th></tr>
+<tr><td>🖥️ Screen Recording + ♿ Accessibility</td><td class="y">✅ Granted (<code>freefall_observe</code> returned a live frame)</td></tr>
+<tr><td>🗣️ Speech model: Whisper Small</td><td class="y">✅ In use</td></tr>
+<tr><td>🚀 Whisper Turbo</td><td class="p">⏳ Was downloading (59%)</td></tr>
+<tr><td>🦜 Parakeet v3 / 🐤 Canary 180M Flash</td><td class="p">❌ Download failed (see <a href="/errors.html">Errors</a>)</td></tr>
+<tr><td>🔑 Model key</td><td class="y">✅ DeepSeek (deepseek-flash) works. OpenRouter is still rejected (see <a href="/errors.html">Errors</a>)</td></tr>
+<tr><td>🎤 Voice test</td><td class="p">👤 Your turn, after the key is fixed</td></tr></table>
+
+<h2>⌨️ How to talk to it</h2>
+<div class="callout info">Hold <b>⌃ Control + Space</b> in any app, say what you want done, then let go. Answers are written on screen.</div>
+
+<h2>🗣️ Pick a speech model</h2>
+<table><tr><th>Model</th><th>Size</th><th>Notes</th></tr>
+<tr><td>🦜 Parakeet v3</td><td>670 MB</td><td>Recommended by the app. Its download failed here.</td></tr>
+<tr><td>🐤 Canary 180M Flash</td><td>580 MB</td><td>Its download failed here too.</td></tr>
+<tr><td>🐣 Whisper Small</td><td>250 MB</td><td>Smallest, 99 languages. About 2 s a sentence on an Intel Mac. Weak on single words. <b>In use.</b></td></tr>
+<tr><td>🚀 Whisper Turbo</td><td>1.1 GB</td><td>Bigger and more accurate. Switch to it when the download finishes.</td></tr>
+<tr><td>☁️ Cloud</td><td>None</td><td>No download, but your voice goes with your request to the model companies you agreed to.</td></tr></table>
+<p>🔒 When you use an on-device model, your voice stays on your Mac, so <b>Live mode stays off</b>. The text of what you say still goes to your model.</p>
+<p>🔊 <b>Also speak replies</b> is off by default. Turn it on to have answers read out loud as well as shown on screen.</p>
+
+<h2>🙌 Ways to avoid holding Control + Space</h2>
+<ol class="steps">
+<li><h3>⚙️ Look for a hands-free option</h3><p>Open Freefall → <b>Settings</b> and look for a hands-free, wake-word or always-listening option, if your version offers one.</p></li>
+<li><h3>⌨️ Remap the shortcut</h3><p>Check Freefall's Keyboard or Accessibility settings and remap push-to-talk to a single key you can reach more easily.</p></li>
+<li><h3>🍎 Fall back to macOS Dictation</h3><p>macOS Dictation has its own shortcut and can type into any app. Use it if Freefall's shortcut doesn't suit you.</p></li>
+</ol>
+
+<h2>✅ Test it</h2>
+<ol class="steps">
+<li><h3>🔑 Fix the key first</h3><p>Open Freefall → <b>Settings › Models</b> and enter a valid key from <a href="https://openrouter.ai/keys">openrouter.ai/keys</a>, on an account that has credits. Or pick another provider.</p>
+<pre><code>freefall doctor --ping     # sends a short test request to each model</code></pre></li>
+<li><h3>🎤 Say something</h3><p>Hold <b>⌃ Control + Space</b> and say "scroll down". You should see the words appear, then a plan. The app asks for Microphone access the first time.</p></li>
+<li><h3>🖥️ Or test it from the CLI</h3>
+<pre><code>freefall run --voice --dry-run --provider openrouter:anthropic/claude-haiku-5.5</code></pre></li>
+</ol>
+</main><footer>Steps recorded on a real Mac on 21 Dec 2026 (Freefall v0.3.0). Check upstream before you rely on them. · <a href="https://github.com/rifaterdemsahin/skydive-reverse">Source</a></footer></body></html>

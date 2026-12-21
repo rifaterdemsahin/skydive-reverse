@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Errors · Skydive Reverse</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><nav><a class="brand" href="/">🪂 Skydive Reverse</a>
+<a href="/">🏠 Home</a>
+<a href="/freefall.html">🚀 Freefall setup</a>
+<a href="/voice.html">🎙️ Voice</a>
+<a href="/errors.html" class="on">🧯 Errors</a>
+<a href="/install.html" >🛠️ Install guide</a>
+<a href="/pros-cons.html" >⚖️ Pros &amp; cons</a>
+<a href="/compare.html" >🪂 vs Skydive</a>
+<a href="/capabilities.html" >🧰 Capabilities</a>
+<a href="/usecases.html" >💡 Use cases</a>
+</nav></header><main>
+<p class="tag">🧯 Errors seen during a real Freefall setup · 21 Dec 2026</p>
+<h1>🧯 Freefall errors and how to fix them</h1>
+<p class="lead">Every error below came up while setting up Freefall v0.3.0 on a real Mac. Each one has the exact message, what it means and the fix.</p>
+
+<h2>🗺️ Summary</h2>
+<table><tr><th>#</th><th>Error</th><th>Blocks</th><th>Status</th></tr>
+<tr><td>1</td><td>🔑 OpenRouter <code>HTTP 401: User not found</code></td><td>Every task and voice request</td><td class="y">✅ Bypassed: switched to DeepSeek</td></tr>
+<tr><td>2</td><td>📥 Parakeet v3 / Canary <code>HTTPStatusError</code></td><td>Nothing. Whisper works instead</td><td class="p">⚠️ Open</td></tr>
+<tr><td>3</td><td>📷 <code>no frames captured</code></td><td>Seeing the screen</td><td class="y">✅ Fixed</td></tr>
+<tr><td>4</td><td>🔐 Screen Recording / Accessibility <code>MISSING</code></td><td>Seeing and clicking</td><td class="y">✅ Fixed</td></tr>
+<tr><td>6</td><td>🧊 DeepSeek key not saved + app stuck</td><td>Every task, and quitting the app</td><td class="y">✅ Fixed</td></tr>
+<tr><td>5</td><td>🔔 "Login Item Added"</td><td>Nothing. Not an error</td><td class="y">ℹ️ Info</td></tr></table>
+
+<ol class="steps">
+<li><h3>🔑 Model key rejected (HTTP 401)</h3>
+<p>A dry-run task sent through MCP stopped right away:</p>
+<pre><code>Model call failed (openrouter:anthropic/claude-haiku-5.5):
+Re-enter the key in Settings &gt; Models (or check the key variable for the command line).
+(the model call failed: HTTP 401 from openrouter.ai: User not found. (401))</code></pre>
+<p><b>What it means:</b> OpenRouter doesn't accept the key. The key is wrong, was deleted, or belongs to an account that no longer exists. Your voice is turned into text on your Mac, but that text still has to go to this model, so <b>nothing runs until this is fixed</b>.</p>
+<p><b>Fix:</b></p>
+<ul><li>Make a new key at <a href="https://openrouter.ai/keys">openrouter.ai/keys</a>, on an account with credits.</li>
+<li>Paste it into Freefall → <b>Settings › Models</b>. The app keeps it in your login Keychain.</li>
+<li>For the CLI or a brain you start yourself, also update the environment variable, then reopen the terminal:
+<pre><code>export OPENROUTER_API_KEY=…   # in ~/.zshrc
+freefall doctor --ping</code></pre></li>
+<li>Or pick another provider (Anthropic, DeepSeek) or a local Ollama model, which needs no key.</li></ul>
+<div class="callout">⚠️ <code>freefall doctor</code> showed <code>OPENROUTER_API_KEY found ✅</code>. That only means the variable is set, not that the key is valid. Use <code>--ping</code> to check that it works.</div></li>
+
+<li><h3>📥 Speech model download failed (HTTPStatusError)</h3>
+<pre><code>Parakeet v3        Download failed (HTTPStatusError). Check your connection and try again.
+Canary 180M Flash  Download failed (HTTPStatusError). Check your connection and try again.</code></pre>
+<p><b>What it means:</b> the server hosting the model files answered with an error code, so this isn't your Wi-Fi. Whisper Small and Whisper Turbo came from a different place and downloaded fine.</p>
+<p><b>Fix:</b> you don't need these models. Use <b>Whisper Small</b> now, and switch to <b>Whisper Turbo</b> once it finishes downloading. Click <b>Try again</b> later, or after a Freefall update, if you want Parakeet, which the app recommends.</p></li>
+
+<li><h3>📷 "no frames captured"</h3>
+<pre><code>result: error after 0 turn(s) [no frames captured (Screen Recording permission?)]</code></pre>
+<p><b>What it means:</b> Screen Recording was off for the app running Freefall.</p>
+<p><b>Fix:</b> turn on Screen Recording for <b>Freefall.app</b>, then quit and reopen it. ✅ Fixed: <code>freefall_observe</code> now returns a live screenshot.</p></li>
+
+<li><h3>🔐 Permissions MISSING in <code>freefall doctor</code></h3>
+<pre><code>Screen Recording  MISSING   ❌
+Accessibility     MISSING   ❌</code></pre>
+<p><b>Fix:</b> turn them on under <b>System Settings → Privacy &amp; Security</b> for <b>Freefall.app</b>, not for your terminal or editor. See step 6 of <a href="/freefall.html">Freefall setup</a>. ✅ Fixed.</p></li>
+
+<li><h3>🧊 DeepSeek key not saved, and the app stuck</h3>
+<p><b>Symptom:</b> DeepSeek was picked as the model, but tasks failed and the app looked frozen. <code>tell application "Freefall" to quit</code> got no answer for 2 minutes.</p>
+<p><b>Diagnosis:</b></p>
+<pre><code>defaults read ai.freefall.app provider        # DeepSeek
+defaults read ai.freefall.app model           # deepseek-flash
+security find-generic-password -s ai.freefall.app -a DEEPSEEK_API_KEY
+#   → not found: the key was never saved
+tail ~/Library/Logs/Freefall/brain.log
+#   note: model deepseek:deepseek-flash needs DEEPSEEK_API_KEY, which is not saved
+#   in Freefall.app: tasks will fail until you paste it in Settings &gt; Models</code></pre>
+<p>Freefall keeps keys in the login Keychain as generic passwords, with <b>service</b> <code>ai.freefall.app</code> and <b>account</b> set to the key's variable name (<code>DEEPSEEK_API_KEY</code>). The app gives the key to its brain only at launch, so a brain that starts without the key keeps running without it until the app restarts.</p>
+<p><b>Fix, in order:</b></p>
+<ol>
+<li>🧪 Check the key before saving it (200 means it's valid):
+<pre><code>curl -s -o /dev/null -w "%{http_code}\n" -H "Authorization: Bearer $KEY" https://api.deepseek.com/models</code></pre></li>
+<li>🔐 Save it where the app looks, and let Freefall.app read it without a prompt:
+<pre><code>security add-generic-password -U -s ai.freefall.app -a DEEPSEEK_API_KEY \
+  -T /Applications/Freefall.app -w "$KEY"</code></pre>
+<p>Or paste it in <b>Settings › Models</b>, which does the same thing.</p></li>
+<li>🛑 Quit the stuck app. A normal quit got no answer, so force-quit the app and its brain:
+<pre><code>pgrep -fl Freefall.app                  # app + brain (freefall.cli serve)
+kill &lt;app-pid&gt; &lt;brain-pid&gt;              # kill -9 only if they ignore this</code></pre></li>
+<li>🚀 Relaunch, then confirm the brain found the key:
+<pre><code>open -a /Applications/Freefall.app
+tail -3 ~/Library/Logs/Freefall/brain.log
+#   note: model deepseek:deepseek-flash uses DEEPSEEK_API_KEY, from Freefall.app (Keychain)
+#   brain listening on ws://127.0.0.1:8766/v1/session (provider=deepseek:deepseek-flash ...)</code></pre></li>
+<li>✅ Dry-run a real task (nothing is clicked):
+<pre><code>DEEPSEEK_API_KEY=$(security find-generic-password -s ai.freefall.app -a DEEPSEEK_API_KEY -w) \
+  freefall run --dry-run --provider deepseek:deepseek-flash --decider local --text "describe the screen, do nothing"
+#   result: done after 1 turn(s), 2 command(s): Described the screen ...   (2.7 s)</code></pre></li>
+</ol>
+<div class="callout">⚠️ <b>MCP note:</b> the <code>freefall mcp</code> server that Claude Code uses refused DeepSeek: <i>"a caller can choose only 'openrouter:anthropic/claude-haiku-5.5' … (add others to allowed_providers in your config)"</i>. To use DeepSeek from Claude Code, add <code>deepseek:deepseek-flash</code> to <code>allowed_providers</code> and give the MCP server <code>DEEPSEEK_API_KEY</code>, or let the MCP server use a provider that runs on this Mac.</div>
+<div class="callout info">🔒 Never paste a key into a chat, a doc or git. If you did, rotate it at <a href="https://platform.deepseek.com/api_keys">platform.deepseek.com/api_keys</a> and save the new one the same way.</div></li>
+
+<li><h3>🔔 "Login Item Added"</h3>
+<p>macOS showed <i>"Freefall.app" will open automatically when you log in.</i> This isn't an error. To stop it, go to <b>System Settings → General → Login Items &amp; Extensions</b>.</p></li>
+</ol>
+
+<h2>🧰 Tools for finding errors</h2>
+<div class="grid">
+<div class="card"><h3>🩺 Doctor</h3><p><code>freefall doctor --ping</code> checks permissions and sends a test request to each model.</p></div>
+<div class="card"><h3>📜 Brain log</h3><p><code>~/Library/Logs/Freefall/brain.log</code></p></div>
+<div class="card"><h3>🔁 Replay</h3><p>Run logs are in <code>runs/*.jsonl</code>. View one with <code>freefall replay</code>.</p></div>
+<div class="card"><h3>🛑 Emergency stop</h3><p>Press <b>Esc twice</b> to stop everything.</p></div>
+</div>
+</main><footer>Errors recorded on a real Mac on 21 Dec 2026 (Freefall v0.3.0). Check upstream before you rely on them. · <a href="https://github.com/rifaterdemsahin/skydive-reverse">Source</a></footer></body></html>
