@@ -1,1 +1,39 @@
 # skydive-reverse
+
+Following OpenAI's release of **Skydive** (its macOS-only, ChatGPT-locked voice and screen computer-use agent), developers have released several open-source, reverse-engineered alternatives. These options replace the closed ChatGPT backend so you can bring your own models—including **DeepSeek**, **Claude**, and **Google Antigravity** (via MCP).
+
+| Option | License | Platforms | Best Compatibility (DeepSeek / Claude / Antigravity) | Key Highlight |
+| --- | --- | --- | --- | --- |
+| **Freefall** | MIT | macOS (Apple Silicon); Windows & Linux in preview | **All 3** (Anthropic/Claude, OpenRouter/DeepSeek, MCP for Antigravity & Claude Code) | Two-brain architecture (fast safety gate + deep planner) with built-in MCP server |
+| **Opensky** | MIT | macOS, Windows (signed), Linux | **DeepSeek & Claude** (supports OpenAI-compatible endpoints like Fireworks/OpenRouter) | Cross-platform desktop installers; popular for running DeepSeek Flash on Windows |
+| **Dive Makeup** | Apache-2.0 | macOS 14+, Windows 10/11 (Linux preview) | **Claude & MCP clients** (Anthropic-compatible planners + built-in MCP server) | Lightweight (~30 MB Go binary); defaults to a read-only visual tutor overlay |
+| **Denker** | Closed (Free tier) | macOS, Windows | **Claude Code** (runs natively on your existing Claude Code/Codex/OpenCode) | Batches steps and runs parallel agents instead of clicking one step at a time |
+
+---
+
+### 1. Freefall (`walidboulanouar/freefall`)
+
+Freefall is the most direct match if you want to plug into **Google Antigravity**, **Claude**, or **DeepSeek**.
+
+* **How it works:** It splits execution into a Swift menu-bar app (or CLI) and a Python "brain" that handles planning and a safety gate. It runs in dry-run or background Accessibility mode by default so it doesn't hijack your mouse cursor.
+* **Using with Antigravity & Claude:** It ships with a built-in **MCP server** (`freefall mcp`). You can add it to Antigravity's `mcp_config.json` (or Claude Code/Cursor) to give those agents safe screen-reading and clicking capabilities.
+* **Using with DeepSeek:** Supports any OpenRouter, OpenAI-compatible, or local model (via Ollama/LM Studio/vLLM).
+* **Caveat:** You need to build the macOS app from source, and the Windows/Linux builds are still unsigned previews.
+
+### 2. Opensky (`saadkamal/opensky`)
+
+If you are on Windows or Linux and want ready-to-run installers rather than building from source, Opensky is the easiest drop-in.
+
+* **How it works:** A voice- or text-driven desktop agent with native installers for macOS (Apple Silicon), Windows x64, and Linux x64.
+* **Using with DeepSeek:** Widely used with **DeepSeek Flash** via providers like Fireworks AI, which works out to roughly $2/hour of active screen automation.
+
+### 3. Dive Makeup (`web-casa/dive-makeup`)
+
+Written in Go without Electron or WebView, Dive Makeup weighs roughly 30 MB and draws its UI natively on the GPU.
+
+* **Safety-first design:** By default, it acts as a read-only visual tutor that draws click-through annotations on your screen. You have to explicitly opt in before it takes control of your mouse and keyboard, and it pauses capture around password managers or lock screens.
+* **Model & MCP support:** Works with Anthropic-compatible planners, Gemini, and Qwen Omni Realtime for voice, and includes an MCP server for Claude Desktop, Cursor, and Codex.
+
+### 4. Denker (Non-open-source alternative)
+
+If you don't specifically need open-source code and already pay for **Claude Code**, Denker lets you run desktop computer-use tasks directly on top of your existing Claude Code, Codex, or OpenCode subscription (free plan includes 25 on-screen requests/month on Mac and Windows).
