@@ -1,6 +1,6 @@
 # skydive-reverse
 
-**Site:** https://skydive-reverse.fly.dev (install guide · pros & cons · vs Skydive · capabilities · use cases)
+**Site:** https://skydive-reverse.fly.dev (🚀 [Freefall setup, step by step](https://skydive-reverse.fly.dev/freefall.html) · install guide · pros & cons · vs Skydive · capabilities · use cases)
 
 ## Run & test, in order
 

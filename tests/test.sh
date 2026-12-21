@@ -15,7 +15,7 @@ command -v go >/dev/null && t "04-install-divemakeup dry-run" "TOOLS_DIR=$T DRY_
 t "05 wire-mcp dry-run" "TOOLS_DIR=$T DRY_RUN=1 bash scripts/05-wire-mcp.sh"
 t "06 smoke (nothing installed → all skipped, exit 0)" "TOOLS_DIR=$T bash scripts/06-smoke-test.sh"
 rm -rf "$T"
-for p in index install pros-cons compare capabilities usecases; do t "site/$p.html exists" "test -s site/$p.html"; done
+for p in index freefall install pros-cons compare capabilities usecases; do t "site/$p.html exists" "test -s site/$p.html"; done
 for href in $(grep -oh 'href="/[^"]*"' site/*.html | sort -u | sed 's/href="\///;s/"//'); do
   [ -z "$href" ] && href=index.html; t "link /$href resolves" "test -f site/$href"; done
 exit $fail

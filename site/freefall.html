@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Freefall setup · Skydive Reverse</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><nav><a class="brand" href="/">🪂 Skydive Reverse</a>
+<a href="/">🏠 Home</a>
+<a href="/freefall.html" class="on">🚀 Freefall setup</a>
+<a href="/install.html" >🛠️ Install guide</a>
+<a href="/pros-cons.html" >⚖️ Pros &amp; cons</a>
+<a href="/compare.html" >🪂 vs Skydive</a>
+<a href="/capabilities.html" >🧰 Capabilities</a>
+<a href="/usecases.html" >💡 Use cases</a>
+</nav></header><main>
+<p class="tag">🚀 Start here · Freefall v0.3.0 on macOS (Apple silicon)</p>
+<h1>🪂 Freefall: install it and turn it on, step by step</h1>
+<p class="lead">These are the exact steps run on a real Mac on 21 Dec 2026, with the output each one gave. ✅ means done and checked. 👤 means only you can do it, because macOS only lets a person grant privacy permissions.</p>
+
+<h2>🗺️ Overview</h2>
+<table><tr><th>#</th><th>Step</th><th>Status</th></tr>
+<tr><td>1</td><td>🔍 Check prerequisites</td><td class="y">✅ Done</td></tr>
+<tr><td>2</td><td>🧐 Read the installer before running it</td><td class="y">✅ Done</td></tr>
+<tr><td>3</td><td>📦 Install Freefall.app</td><td class="y">✅ Done (0.3.0)</td></tr>
+<tr><td>4</td><td>🐍 Build the CLI, brain and MCP server</td><td class="y">✅ Done</td></tr>
+<tr><td>5</td><td>🩺 Run <code>freefall doctor</code></td><td class="y">✅ Done</td></tr>
+<tr><td>6</td><td>🔐 Grant macOS permissions</td><td class="p">👤 Your turn</td></tr>
+<tr><td>7</td><td>🧪 Offline dry-run demo</td><td class="p">⏳ Needs step 6</td></tr>
+<tr><td>8</td><td>🔌 Connect to Claude Code (MCP)</td><td class="y">✅ Connected</td></tr>
+<tr><td>9</td><td>🛰️ Connect to Antigravity / Cursor</td><td class="p">📋 Paste config</td></tr>
+<tr><td>10</td><td>🟢 Turn it on: first dry run, then live</td><td class="p">⏳ After step 6</td></tr></table>
+
+<ol class="steps">
+<li><h3>🔍 Check prerequisites</h3>
+<pre><code>./scripts/01-check-prereqs.sh</code></pre>
+<pre><code>✔ macOS 27.3 (14+ needed)        ✔ Command Line Tools installed
+✔ python3 3.15 (3.11+)           ✔ uv 0.10.11
+✔ claude 2.1.353 (Claude Code)   ✔ OPENROUTER_API_KEY set
+✔ All prerequisites found.</code></pre>
+<p>💡 Missing something? Run <code>xcode-select --install</code> and <code>brew install python uv</code>.</p></li>
+
+<li><h3>🧐 Read the installer before you run it</h3>
+<p>Don't pipe a script into <code>sh</code> without reading it. Download it, look at it, then run it:</p>
+<pre><code>curl -fsSL https://walidboulanouar.github.io/freefall/install.sh -o ff-install.sh
+less ff-install.sh</code></pre>
+<p>✅ What it does: downloads <code>Freefall-macOS.dmg</code>, checks it against <code>SHA256SUMS</code>, mounts it read-only, copies Freefall.app into <code>/Applications</code>, clears the quarantine flag, and opens the app. 🚫 It never uses sudo.</p></li>
+
+<li><h3>📦 Install Freefall.app</h3>
+<pre><code>sh ff-install.sh          # or: ./scripts/02-install-freefall.sh</code></pre>
+<pre><code>Downloading Freefall-macOS.dmg
+Checksum OK (Freefall-macOS.dmg)
+Installed /Applications/Freefall.app</code></pre>
+<p>🎉 Freefall now runs in the menu bar. On first launch, <b>See it work first</b> does a dry run of "scroll down". It needs no key and nothing leaves your Mac.</p></li>
+
+<li><h3>🐍 Build the CLI, brain and MCP server</h3>
+<p>The app has everything for clicking. The <code>freefall</code> command, which you need for MCP and the tests, is built from source:</p>
+<pre><code>./scripts/02-install-freefall.sh --source
+export PATH="$HOME/skydive-tools/freefall/.venv/bin:$PATH"   # add to ~/.zshrc</code></pre>
+<pre><code>==> Python brain (.venv)
+    Python 3.12.16 at ~/skydive-tools/freefall/.venv
+    brain installed (pinned dependencies)
+==> Ready in 2 s</code></pre></li>
+
+<li><h3>🩺 Run the doctor</h3>
+<pre><code>freefall doctor</code></pre>
+<pre><code>Freefall.app's own permissions:
+  Screen Recording  MISSING   ❌
+  Accessibility     MISSING   ❌
+  Microphone        not asked yet (asked when you first hold the talk key)
+  Talk shortcut     ok        ✅
+Provider keys:  openrouter  found in $OPENROUTER_API_KEY  ✅
+Local servers:  ollama      reachable (14 models)         ✅
+Selected model: openrouter:anthropic/claude-haiku-5.5</code></pre>
+<p>🧭 The section titled <b>Freefall.app's own permissions</b> is the one that matters. The Terminal section only matters when you run <code>freefall run</code> from that terminal.</p></li>
+
+<li><h3>🔐 Grant macOS permissions 👤</h3>
+<p>Open <b>System Settings → Privacy &amp; Security</b> and turn on <b>Freefall</b> under each of these:</p>
+<table><tr><th>Permission</th><th>Why</th><th>Shortcut</th></tr>
+<tr><td>🖥️ Screen Recording</td><td>See the screen</td><td><code>open "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"</code></td></tr>
+<tr><td>♿ Accessibility</td><td>Read controls and click in the background</td><td><code>open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"</code></td></tr>
+<tr><td>⌨️ Input Monitoring</td><td>Esc ×2 emergency stop</td><td><code>open "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent"</code></td></tr>
+<tr><td>🎙️ Microphone</td><td>Voice</td><td>Asked the first time you hold the talk key</td></tr></table>
+<div class="callout">⚠️ Grant these to <b>Freefall.app</b>, not to Terminal, iTerm, Cursor or VS Code. Permissions given to those apps don't carry over. If you'll use the CLI, also give <b>Screen Recording</b> to your terminal. Then quit Freefall and open it again.</div>
+<div class="callout info">🔁 Rebuilt the app from source and the permissions stopped working? Each ad-hoc build gets a new signature. Use <code>make app-stable</code> so the permissions stay.</div></li>
+
+<li><h3>🧪 Offline dry-run demo (no key, no clicks)</h3>
+<pre><code>freefall run --provider fake:demo --decider local --text hi</code></pre>
+<p>Before permissions were granted, this was the result, which is expected:</p>
+<pre><code>mode=dry-run (nothing is injected)
+input tap on: Esc twice within 1 s stops everything
+result: error after 0 turn(s) [no frames captured (Screen Recording permission?)]</code></pre>
+<p>✅ After step 6, run it again. It should capture frames and plan one dry-run command.</p></li>
+
+<li><h3>🔌 Connect to Claude Code over MCP</h3>
+<pre><code>claude mcp add freefall -- ~/skydive-tools/freefall/.venv/bin/freefall mcp
+claude mcp list</code></pre>
+<pre><code>freefall: …/freefall mcp - ✔ Connected</code></pre>
+<p>🧰 Claude Code now has these tools: <code>freefall_observe</code>, <code>freefall_run_task</code>, <code>freefall_task_status</code>, <code>freefall_tasks</code>, <code>freefall_act</code>, <code>freefall_decide</code>, <code>freefall_point</code>, <code>freefall_stop</code> and <code>freefall_set_mode</code>. With no app connected, the MCP server stays in dry-run mode. Run <code>freefall serve</code> with the app open to drive it for real.</p></li>
+
+<li><h3>🛰️ Connect to Antigravity or Cursor</h3>
+<p>Paste this into Antigravity's <code>mcp_config.json</code> or Cursor's <code>.cursor/mcp.json</code>:</p>
+<pre><code>{ "mcpServers": { "freefall": {
+    "command": "/Users/&lt;you&gt;/skydive-tools/freefall/.venv/bin/freefall",
+    "args": ["mcp"] } } }</code></pre></li>
+
+<li><h3>🟢 Turn it on</h3>
+<p><b>In the app:</b> click the 🪂 menu-bar icon, pick a model (OpenRouter, Anthropic, DeepSeek or Ollama) and paste the key, which goes into your login Keychain. Hold the talk shortcut and say what you want done.</p>
+<p><b>From the CLI:</b> run a dry run first 👀, then live ⚡:</p>
+<pre><code>freefall run --dry-run --text "search for Jev in the browser" --provider openrouter:anthropic/claude-haiku-5.5
+freefall run --live    --text "search for Jev in the browser" --provider openrouter:anthropic/claude-haiku-5.5
+freefall run --voice   --provider openrouter:anthropic/claude-haiku-5.5      # 🎙️ microphone
+freefall run --provider ollama:&lt;model&gt; --dry-run --text "…"                 # 🔒 fully local</code></pre>
+<div class="callout">🛑 <b>Esc twice</b> stops everything. 🛡️ The app works in <b>Background mode</b> by default and asks before it sends, deletes, pays or types a password. The CLI never clicks unless you pass <code>--live</code>.</div></li>
+</ol>
+
+<h2>🧯 Troubleshooting</h2>
+<div class="grid">
+<div class="card"><h3>📷 "no frames captured"</h3><p>Screen Recording is off for the app or terminal that's running Freefall. Turn it on, then quit and reopen.</p></div>
+<div class="card"><h3>🔑 Key not found</h3><p>Keys saved in the app aren't passed to a brain you started yourself. Export them before running <code>freefall serve</code>.</p></div>
+<div class="card"><h3>📜 Logs</h3><p>Brain log: <code>~/Library/Logs/Freefall/brain.log</code>. Run logs are in <code>runs/*.jsonl</code>; view one with <code>freefall replay</code>.</p></div>
+<div class="card"><h3>🩺 Still stuck?</h3><p>Run <code>freefall doctor --ping</code> to send a short test request to each model.</p></div>
+</div>
+</main><footer>Facts checked against each project&#39;s GitHub README on 21 Dec 2026 (Freefall v0.3.0 · Opensky v0.9.9 · Dive Makeup v0.7.9/0.7.10). Check upstream before you rely on them. · <a href="https://github.com/rifaterdemsahin/skydive-reverse">Source</a></footer></body></html>
