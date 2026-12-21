@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pros & cons · Skydive Reverse</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><nav><a class="brand" href="/">🪂 Skydive Reverse</a>
+<a href="/" >Home</a>
+<a href="/install.html" >Install guide</a>
+<a href="/pros-cons.html" class="on">Pros &amp; cons</a>
+<a href="/compare.html" >vs Skydive</a>
+<a href="/capabilities.html" >Capabilities</a>
+<a href="/usecases.html" >Use cases</a>
+</nav></header><main>
+<h1>Pros &amp; cons</h1><p class="lead">Each tool's strengths and weaknesses.</p>
+<h2>Freefall</h2><div class="pc"><div class="card pro"><b>Pros</b><ul>
+<li>MIT license; works with Claude, DeepSeek, Gemini, OpenRouter, Ollama, vLLM, and your ChatGPT plan through the Codex CLI</li>
+<li>Built-in MCP server with 9 tools; adding it to Claude Code takes one command</li>
+<li>Two-brain safety: a fast decision gate, plus prompts before it sends, deletes, pays or enters a password</li>
+<li>Dry-run is the default and Background mode leaves your cursor alone</li>
+<li>Six-clock latency logs, plus <code>freefall replay</code> and <code>bench</code></li>
+<li>Fake and demo providers make it testable with no keys</li></ul></div>
+<div class="card con"><b>Cons</b><ul>
+<li>Mac only on Apple silicon; Intel Macs aren't supported</li><li>Windows MSI isn't signed; Windows and Linux are previews</li>
+<li>Each ad-hoc rebuild resets macOS permissions (use <code>make app-stable</code>)</li>
+<li>No Homebrew package yet</li><li>Young project (v0.3)</li></ul></div></div>
+
+<h2>Opensky</h2><div class="pc"><div class="card pro"><b>Pros</b><ul>
+<li>Signed installers for Mac, Windows and Linux; the Mac app is notarized</li><li>Easiest setup: guided onboarding with practice requests</li>
+<li>Three ways to run it: ChatGPT sign-in, your own key, or fully offline with Ollama and Whisper</li>
+<li>Voice works as soon as it's installed; README in 74 languages</li><li>Fast overlay (about 7.7 ms median) and a CLI mode</li></ul></div>
+<div class="card con"><b>Cons</b><ul>
+<li>Electron, so each update is 130–190 MB</li><li>Claude and DeepSeek go through OpenAI-compatible endpoints; no first-class Anthropic provider is documented</li>
+<li>No built-in MCP server, so it's harder to drive from Claude Code or Antigravity</li><li>Auto-updates daily unless you turn it off</li></ul></div></div>
+
+<h2>Dive Makeup</h2><div class="pc"><div class="card pro"><b>Pros</b><ul>
+<li>About 30 MB pure-Go binary that draws its UI on the GPU; no Electron or WebView</li><li>Read-only tutor by default, with four safety modes (Read-Only → Full Auto)</li>
+<li>Pauses capture on password managers and lock screens; stops in under 15 ms</li><li>MCP 2.0 server; can print config for Antigravity, Cursor, Codex and OpenCode</li>
+<li>Many providers: Qwen, Gemini Live, OpenAI, DeepSeek, OpenRouter, plus local models</li></ul></div>
+<div class="card con"><b>Cons</b><ul>
+<li><b>MITNC-1.0 license ("NO CLAUDE")</b>, which conflicts with the Claude use case</li><li>Source-available, not OSI open source</li>
+<li>Pins a very specific Go version (1.27.5)</li><li>Very busy release notes; look-alike domains host malware</li></ul></div></div>
+
+<h2>Denker</h2><div class="pc"><div class="card pro"><b>Pros</b><ul>
+<li>Uses the Claude Code, Codex or OpenCode subscription you already pay for</li><li>Batches steps and runs agents in parallel</li><li>Mac and Windows, with a free tier</li></ul></div>
+<div class="card con"><b>Cons</b><ul><li>Closed source; you can't audit it</li><li>Free tier is 25 on-screen requests a month</li><li>No Linux</li></ul></div></div>
+</main><footer>Facts checked against each project&#39;s GitHub README on 21 Dec 2026 (Freefall v0.3.0 · Opensky v0.9.9 · Dive Makeup v0.7.9/0.7.10). Check upstream before you rely on them. · <a href="https://github.com/rifaterdemsahin/skydive-reverse">Source</a></footer></body></html>

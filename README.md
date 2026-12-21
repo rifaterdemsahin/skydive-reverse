@@ -1,12 +1,32 @@
 # skydive-reverse
 
+**Site:** https://skydive-reverse.fly.dev (install guide · pros & cons · vs Skydive · capabilities · use cases)
+
+## Run & test, in order
+
+```bash
+DRY_RUN=1 ./scripts/run-all.sh        # preview every command
+./scripts/01-check-prereqs.sh         # read-only check of OS, git, python 3.11+, node 24, go, claude CLI
+./scripts/02-install-freefall.sh      # official installer  (--source: python CLI + MCP server)
+./scripts/03-install-opensky.sh       # signed release       (--source: npm ci)
+./scripts/04-install-divemakeup.sh    # go build from source (note: MITNC-1.0 license)
+./scripts/05-wire-mcp.sh              # claude mcp add freefall + Antigravity/Cursor JSON
+./scripts/06-smoke-test.sh            # offline tests, no keys: doctor, fake:demo dry-run, npm run check, --eval
+./tests/test.sh                       # repo tests (syntax, dry-runs, site links)
+fly deploy                            # deploy site/ (nginx) to Fly.io
+```
+
+Tools install to `~/skydive-tools` (override with `TOOLS_DIR`).
+
+---
+
 Following OpenAI's release of **Skydive** (its macOS-only, ChatGPT-locked voice and screen computer-use agent), developers have released several open-source, reverse-engineered alternatives. These options replace the closed ChatGPT backend so you can bring your own models—including **DeepSeek**, **Claude**, and **Google Antigravity** (via MCP).
 
 | Option | License | Platforms | Best Compatibility (DeepSeek / Claude / Antigravity) | Key Highlight |
 | --- | --- | --- | --- | --- |
 | **Freefall** | MIT | macOS (Apple Silicon); Windows & Linux in preview | **All 3** (Anthropic/Claude, OpenRouter/DeepSeek, MCP for Antigravity & Claude Code) | Two-brain architecture (fast safety gate + deep planner) with built-in MCP server |
 | **Opensky** | MIT | macOS, Windows (signed), Linux | **DeepSeek & Claude** (supports OpenAI-compatible endpoints like Fireworks/OpenRouter) | Cross-platform desktop installers; popular for running DeepSeek Flash on Windows |
-| **Dive Makeup** | Apache-2.0 | macOS 14+, Windows 10/11 (Linux preview) | **Claude & MCP clients** (Anthropic-compatible planners + built-in MCP server) | Lightweight (~30 MB Go binary); defaults to a read-only visual tutor overlay |
+| **Dive Makeup** | MITNC-1.0 ("MIT + NO CLAUDE", was Apache-2.0 before v0.7.8) | macOS 14+, Windows 10/11 (Linux preview) | **Claude & MCP clients** (Anthropic-compatible planners + built-in MCP server) | Lightweight (~30 MB Go binary); defaults to a read-only visual tutor overlay |
 | **Denker** | Closed (Free tier) | macOS, Windows | **Claude Code** (runs natively on your existing Claude Code/Codex/OpenCode) | Batches steps and runs parallel agents instead of clicking one step at a time |
 
 ---
@@ -27,7 +47,7 @@ If you are on Windows or Linux and want ready-to-run installers rather than buil
 * **How it works:** A voice- or text-driven desktop agent with native installers for macOS (Apple Silicon), Windows x64, and Linux x64.
 * **Using with DeepSeek:** Widely used with **DeepSeek Flash** via providers like Fireworks AI, which works out to roughly $2/hour of active screen automation.
 
-### 3. Dive Makeup (`web-casa/dive-makeup`)
+### 3. Dive Makeup (`web-casa/divemakeup`)
 
 Written in Go without Electron or WebView, Dive Makeup weighs roughly 30 MB and draws its UI natively on the GPU.
 

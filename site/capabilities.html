@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capabilities · Skydive Reverse</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><nav><a class="brand" href="/">🪂 Skydive Reverse</a>
+<a href="/" >Home</a>
+<a href="/install.html" >Install guide</a>
+<a href="/pros-cons.html" >Pros &amp; cons</a>
+<a href="/compare.html" >vs Skydive</a>
+<a href="/capabilities.html" class="on">Capabilities</a>
+<a href="/usecases.html" >Use cases</a>
+</nav></header><main>
+<h1>Capabilities</h1><p class="lead">What each agent can do, feature by feature.</p>
+<table><tr><th>Capability</th><th>Freefall</th><th>Opensky</th><th>Dive Makeup</th></tr>
+<tr><td>Voice input</td><td class="y">Mic, voice file, Live mode</td><td class="y">Ready out of the box (Mac/Win)</td><td class="y">Full-duplex realtime</td></tr>
+<tr><td>Local speech-to-text</td><td class="y">whisper.cpp on loopback</td><td class="y">Whisper</td><td class="y">SenseVoice-Small (~166 MB)</td></tr>
+<tr><td>Text / CLI requests</td><td class="y"><code>freefall run --text</code></td><td class="y"><code>npm run cli -- "…"</code></td><td class="y">Floating bar</td></tr>
+<tr><td>Click, type, scroll</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">After you opt in</td></tr>
+<tr><td>Point / annotate only</td><td class="y">Guide mode</td><td class="y">Point to buttons</td><td class="y">Click-through annotations (default)</td></tr>
+<tr><td>Doesn't take over your cursor</td><td class="y">Background (Accessibility)</td><td class="p">—</td><td class="y">AXPress direct clicks</td></tr>
+<tr><td>Safety gate / approvals</td><td class="y">Asks before sending, deleting, paying or passwords</td><td class="p">Checks desktop actions</td><td class="y">4 tiers, password-manager pause</td></tr>
+<tr><td>Emergency stop</td><td class="y">Esc ×2</td><td class="y">Yes</td><td class="y">Esc / "Stop", under 15 ms</td></tr>
+<tr><td>Limit to one window</td><td class="p">—</td><td class="y">Share one window</td><td class="y">"One window only" lock</td></tr>
+<tr><td>MCP tools for other agents</td><td class="y">observe, run_task, act, decide, point, stop, set_mode…</td><td class="n">—</td><td class="y">9 tools incl. <code>divemakeup_observe</code></td></tr>
+<tr><td>Self-check</td><td class="y"><code>freefall doctor</code></td><td class="y">Setup wizard</td><td class="y"><code>--doctor --json</code></td></tr>
+<tr><td>Benchmarks / replay</td><td class="y">bench, replay, six clocks</td><td class="y">smoke, test:local</td><td class="y"><code>--bench</code>, <code>--eval</code></td></tr>
+<tr><td>Reusable skills</td><td class="p">Task list</td><td class="p">—</td><td class="y">Signed skills + "Record a Skill"</td></tr>
+<tr><td>Languages</td><td>English</td><td>74 README languages</td><td>8 UI locales</td></tr></table>
+<h2>Model support</h2>
+<table><tr><th>Model</th><th>Freefall</th><th>Opensky</th><th>Dive Makeup</th></tr>
+<tr><td>Claude (Anthropic)</td><td class="y">Native</td><td class="p">Compatible endpoint</td><td class="n">License restriction</td></tr>
+<tr><td>DeepSeek</td><td class="y">Native</td><td class="y">Via provider</td><td class="y">Key registry</td></tr>
+<tr><td>Gemini / Gemini Live</td><td class="y">Both + Computer Use</td><td class="y">Gemini Live</td><td class="y">Gemini Live</td></tr>
+<tr><td>OpenAI / ChatGPT plan</td><td class="y">API, Realtime, ChatGPT via Codex</td><td class="y">ChatGPT sign-in</td><td class="y">API</td></tr>
+<tr><td>Ollama / LM Studio / vLLM</td><td class="y">Yes</td><td class="y">Ollama</td><td class="y">Ollama, LM Studio, Lemonade, oMLX, built-in</td></tr></table>
+</main><footer>Facts checked against each project&#39;s GitHub README on 21 Dec 2026 (Freefall v0.3.0 · Opensky v0.9.9 · Dive Makeup v0.7.9/0.7.10). Check upstream before you rely on them. · <a href="https://github.com/rifaterdemsahin/skydive-reverse">Source</a></footer></body></html>
