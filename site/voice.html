@@ -15,6 +15,7 @@
 <h1>🎙️ Talk to Freefall: voice setup</h1>
 <p class="lead">This is Freefall's voice step as it ran on a real Mac on 21 Dec 2026. Your speech is turned into text on your Mac. Only that text goes to your model, so <b>voice only works once the model key works</b> (see <a href="/errors.html">Errors</a>).</p>
 
+
 <h2>🗺️ Where things stand</h2>
 <table><tr><th>Item</th><th>Status</th></tr>
 <tr><td>🖥️ Screen Recording + ♿ Accessibility</td><td class="y">✅ Granted (<code>freefall_observe</code> returned a live frame)</td></tr>
@@ -24,8 +25,10 @@
 <tr><td>🔑 Model key</td><td class="y">✅ DeepSeek (deepseek-flash) works. OpenRouter is still rejected (see <a href="/errors.html">Errors</a>)</td></tr>
 <tr><td>🎤 Voice test</td><td class="p">👤 Your turn, after the key is fixed</td></tr></table>
 
+
 <h2>⌨️ How to talk to it</h2>
-<div class="callout info">Hold <b>⌃ Control + Space</b> in any app, say what you want done, then let go. Answers are written on screen.</div>
+<div class="callout info">Hold the shortcut shown under <b>Settings → Shortcuts → Push to talk</b>, say what you want, then let go. Answers appear on screen; the spoken-reply option below can also read them aloud.</div>
+
 
 <h2>🗣️ Pick a speech model</h2>
 <table><tr><th>Model</th><th>Size</th><th>Notes</th></tr>
@@ -35,7 +38,21 @@
 <tr><td>🚀 Whisper Turbo</td><td>1.1 GB</td><td>Bigger and more accurate. Switch to it when the download finishes.</td></tr>
 <tr><td>☁️ Cloud</td><td>None</td><td>No download, but your voice goes with your request to the model companies you agreed to.</td></tr></table>
 <p>🔒 When you use an on-device model, your voice stays on your Mac, so <b>Live mode stays off</b>. The text of what you say still goes to your model.</p>
-<p>🔊 <b>Also speak replies</b> is off by default. Turn it on to have answers read out loud as well as shown on screen.</p>
+<h2 id="spoken-replies">🔊 Make Freefall answer out loud</h2>
+<p>Spoken replies are separate from microphone input and the <b>Live</b> toggle. You can type a request or use push-to-talk and hear the resulting text without starting Live.</p>
+<ol class="steps">
+<li><h3>Turn on spoken replies</h3><p>Open <b>Freefall → Settings → Voice → Spoken replies</b> and turn on <b>Speak replies</b>.</p></li>
+<li><h3>Test the built-in Mac voice first</h3><p>Set <b>Voice engine</b> to <b>On this Mac</b> and <b>Voice</b> to <b>Default</b>. Click <b>Play a test reply</b>. This plays a fixed sample without a microphone, a Live session or an API key. It does not change where Freefall sends your normal requests.</p></li>
+<li><h3>Test a real reply</h3><p>In Freefall’s command box, type “Reply with one short sentence.” You should see the text and hear it. Don’t press the talk shortcut or Escape while it’s speaking: either can stop playback.</p></li>
+</ol>
+<ul>
+<li><b>The sample is silent:</b> In macOS <b>System Settings → Sound → Output</b>, choose the Mac speakers or the headphones you actually want and check mute and output volume. Then replay the sample.</li>
+<li><b>The sample works, but there’s no written reply:</b> Check the regular model under <b>Settings → Models</b>. The speech engine can only read a reply that Freefall generated.</li>
+<li><b>Text replies are visible and the Mac voice works, but the cloud voice is silent:</b> Keep <b>On this Mac</b> as a fallback. <b>OpenAI (cloud)</b> is optional, uses the OpenAI API key from <b>Settings → Models</b>, and sends reply text to OpenAI. A ChatGPT login is not an API key. On v0.3.0, the cloud selection falls back to the Mac voice when no OpenAI key is saved.</li>
+</ul>
+<p>Live uses the realtime provider’s voice, not this test sample. If the sample plays but Live is silent, keep <b>Speak replies</b> on and troubleshoot the Live connection separately.</p>
+<p><a href="https://github.com/walidboulanouar/freefall/blob/v0.3.0/app/Sources/FreefallApp/SettingsView.swift">Freefall v0.3.0 voice settings source</a></p>
+
 
 <h2>🙌 Ways to avoid holding Control + Space</h2>
 <ol class="steps">
@@ -43,6 +60,7 @@
 <li><h3>⌨️ Remap the shortcut</h3><p>Check Freefall's Keyboard or Accessibility settings and remap push-to-talk to a single key you can reach more easily.</p></li>
 <li><h3>🍎 Fall back to macOS Dictation</h3><p>macOS Dictation has its own shortcut and can type into any app. Use it if Freefall's shortcut doesn't suit you.</p></li>
 </ol>
+
 
 <h2>✅ Test it</h2>
 <ol class="steps">
