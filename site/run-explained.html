@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Run Explained · Skydive Reverse</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><nav><a class="brand" href="/">🪂 Skydive Reverse</a>
+<a href="/">🏠 Home</a>
+<a href="/freefall.html">🚀 Freefall setup</a>
+<a href="/verify.html">🧪 Verify</a>
+<a href="/doctor.html">🩺 Doctor log</a>
+<a href="/run-explained.html" class="on">🧾 Run explained</a>
+<a href="/voice.html">🎙️ Voice</a>
+<a href="/shortcuts.html">⌨️ Shortcuts</a>
+<a href="/permissions.html">🔐 Permissions</a>
+<a href="/errors.html">🧯 Errors</a>
+<a href="/tasks.html">📋 Task log</a>
+<a href="/why.html">❓ Why</a>
+<a href="/refresh.html">📝 Refresh report</a>
+<a href="/analysis.html">🔬 Root cause</a>
+<a href="/fix.html">🩹 Report &amp; fix</a>
+<a href="/options.html">🧭 Options</a>
+<a href="/tokens.html">🪙 Token cap</a>
+<a href="/cost.html">💸 Cost</a>
+<a href="/luna.html">🟢 Luna vs Gemini</a>
+<a href="/buy.html">🛒 Buying OpenAI</a>
+<a href="/deepinfra.html">🏗️ DeepInfra</a>
+<a href="/install.html">🛠️ Install guide</a>
+<a href="/pros-cons.html">⚖️ Pros &amp; cons</a>
+<a href="/compare.html">🪂 vs Skydive</a>
+<a href="/capabilities.html">🧰 Capabilities</a>
+<a href="/usecases.html">💡 Use cases</a>
+</nav></header><main>
+<p class="tag">🧾 Terminal run breakdown · 27 Dec 2026</p>
+<h1>🧾 What just happened in your terminal</h1>
+<p class="lead">You pasted 3 <code>freefall run</code> commands into zsh. Screen capture and LIVE mode both worked, and three specific things stopped the runs from completing.</p>
+
+<h2>✅ What worked</h2>
+<ul>
+<li><b>ScreenCaptureKit capture:</b> Captured real frames from Display 1 (<code>1728x1117 pt @2x</code>, scaled to <code>1280x827</code>, <code>97 KB</code> &amp; <code>111 KB</code>).</li>
+<li><b>Input tap &amp; safety:</b> Armed <code>Esc twice within 1 s stops everything</code> and fell back cleanly to the offline <code>local</code> decider.</li>
+<li><b>LIVE confirmation:</b> You typed <code>live</code> and Freefall entered <code>mode=LIVE</code>.</li>
+</ul>
+
+<h2>❌ What failed &amp; why</h2>
+<table>
+<tr><th>Message you saw</th><th>Where it came from</th><th>Why it happened</th></tr>
+<tr>
+  <td><code>zsh: unknown file attribute: i</code><br><code>zsh: number expected</code><br><code>zsh: command not found: #</code></td>
+  <td>Interactive <code>zsh</code></td>
+  <td>Interactive <code>zsh</code> does not treat <code># ...</code> as comments by default (unless <code>setopt INTERACTIVE_COMMENTS</code> is set), so it tried to execute the <code># 1. ...</code> lines as commands/globs.</td>
+</tr>
+<tr>
+  <td><code>HTTP 401 from openrouter.ai: User not found. (401)</code></td>
+  <td>Runs 1 &amp; 2 (<code>openrouter:anthropic/claude-haiku-5.5</code>)</td>
+  <td>Your shell's <code>$OPENROUTER_API_KEY</code> is invalid, expired, or revoked on OpenRouter, so OpenRouter rejected the API call.</td>
+</tr>
+<tr>
+  <td><code>voice input unavailable: live mic needs the voice extra: pip install 'freefall[voice]'</code></td>
+  <td>Run 3 (<code>--voice --stt whisper-local</code>)</td>
+  <td>The <code>.venv</code> was installed without the optional <code>[voice]</code> mic dependencies.</td>
+</tr>
+</table>
+
+<h2>🚀 Working commands you can run right now</h2>
+<p>Since your <b>ChatGPT plan (Codex CLI)</b> is signed in on this Mac (no API key needed), use <code>--provider chatgpt:default</code> instead of <code>openrouter:</code>:</p>
+<pre><code>FF=/Users/rifaterdemsahin/skydive-tools/freefall/.venv/bin/freefall
+
+$FF run --provider chatgpt:default --text "open Safari"
+
+$FF run --live --provider chatgpt:default --text "open Safari and go to example.com"</code></pre>
+
+<div class="callout info">💡 <b>For voice &amp; Live mode:</b> Use <b>Freefall.app</b> directly (hold <b>⌃⇧Space</b> or click <b>Live</b> in the menu bar — it already has your microphone and Keychain keys), or install the CLI mic extra with <code>/Users/rifaterdemsahin/skydive-tools/freefall/.venv/bin/pip install 'freefall[voice]'</code>.</div>
+</main><footer>Recorded from terminal output on 27 Dec 2026 · <a href="https://github.com/rifaterdemsahin/skydive-reverse">Source</a></footer></body></html>
