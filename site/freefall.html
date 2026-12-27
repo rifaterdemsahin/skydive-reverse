@@ -4,7 +4,20 @@
 <a href="/">🏠 Home</a>
 <a href="/freefall.html" class="on">🚀 Freefall setup</a>
 <a href="/voice.html">🎙️ Voice</a>
+<a href="/shortcuts.html">⌨️ Shortcuts</a>
+<a href="/permissions.html">🔐 Permissions</a>
 <a href="/errors.html">🧯 Errors</a>
+<a href="/tasks.html">📋 Task log</a>
+<a href="/why.html">❓ Why</a>
+<a href="/refresh.html">📝 Refresh report</a>
+<a href="/analysis.html">🔬 Root cause</a>
+<a href="/fix.html">🩹 Report &amp; fix</a>
+<a href="/options.html">🧭 Options</a>
+<a href="/tokens.html">🪙 Token cap</a>
+<a href="/cost.html">💸 Cost</a>
+<a href="/luna.html">🟢 Luna vs Gemini</a>
+<a href="/buy.html">🛒 Buying OpenAI</a>
+<a href="/deepinfra.html">🏗️ DeepInfra</a>
 <a href="/install.html" >🛠️ Install guide</a>
 <a href="/pros-cons.html" >⚖️ Pros &amp; cons</a>
 <a href="/compare.html" >🪂 vs Skydive</a>
@@ -102,7 +115,7 @@ claude mcp list</code></pre>
     "args": ["mcp"] } } }</code></pre></li>
 
 <li><h3>🟢 Turn it on</h3>
-<p><b>In the app:</b> click the 🪂 menu-bar icon, pick a model (OpenRouter, Anthropic, DeepSeek or Ollama) and paste the key, which goes into your login Keychain. Hold the talk shortcut and say what you want done.</p>
+<p><b>In the app:</b> click the 🪂 menu-bar icon, pick a model (OpenRouter, Anthropic, DeepSeek or Ollama) and paste the key, which goes into your login Keychain. Hold <b>⌃⇧Space (Control + Shift + Space)</b> (changed from default <code>⌃Space</code> to avoid colliding with Skydive — see <a href="/voice.html">Voice</a>) and say what you want done.</p>
 <p><b>From the CLI:</b> run a dry run first 👀, then live ⚡:</p>
 <pre><code>freefall run --dry-run --text "search for Jev in the browser" --provider openrouter:anthropic/claude-haiku-5.5
 freefall run --live    --text "search for Jev in the browser" --provider openrouter:anthropic/claude-haiku-5.5

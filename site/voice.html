@@ -4,7 +4,20 @@
 <a href="/">🏠 Home</a>
 <a href="/freefall.html">🚀 Freefall setup</a>
 <a href="/voice.html" class="on">🎙️ Voice</a>
+<a href="/shortcuts.html">⌨️ Shortcuts</a>
+<a href="/permissions.html">🔐 Permissions</a>
 <a href="/errors.html">🧯 Errors</a>
+<a href="/tasks.html">📋 Task log</a>
+<a href="/why.html">❓ Why</a>
+<a href="/refresh.html">📝 Refresh report</a>
+<a href="/analysis.html">🔬 Root cause</a>
+<a href="/fix.html">🩹 Report &amp; fix</a>
+<a href="/options.html">🧭 Options</a>
+<a href="/tokens.html">🪙 Token cap</a>
+<a href="/cost.html">💸 Cost</a>
+<a href="/luna.html">🟢 Luna vs Gemini</a>
+<a href="/buy.html">🛒 Buying OpenAI</a>
+<a href="/deepinfra.html">🏗️ DeepInfra</a>
 <a href="/install.html" >🛠️ Install guide</a>
 <a href="/pros-cons.html" >⚖️ Pros &amp; cons</a>
 <a href="/compare.html" >🪂 vs Skydive</a>
@@ -25,7 +38,29 @@
 <tr><td>🎤 Voice test</td><td class="p">👤 Your turn, after the key is fixed</td></tr></table>
 
 <h2>⌨️ How to talk to it</h2>
-<div class="callout info">Hold <b>⌃ Control + Space</b> in any app, say what you want done, then let go. Answers are written on screen.</div>
+<div class="callout info">Hold <b>⌃⇧Space (Control + Shift + Space)</b> in any app, say what you want done, then let go. Answers are written on screen.<br>
+<b>Changed on 21 Dec 2026:</b> moved off Freefall's default <code>⌃Space</code> so it does not collide with Skydive. <code>⌃⇧Space</code> is Freefall's built-in fallback shortcut (<code>SystemShortcuts.fallbackTalk</code>).</div>
+
+<table><tr><th>Action</th><th>Shortcut</th><th>Notes</th></tr>
+<tr><td>🎙️ Push to talk (hold)</td><td><b>⌃⇧Space</b></td><td>Changed from default <code>⌃Space</code> via <code>ai.freefall.app</code> defaults</td></tr>
+<tr><td>🧰 Open command box</td><td><b>⇧⌘Space</b></td><td>Default, unchanged</td></tr>
+<tr><td>🛑 Stop everything</td><td><b>Esc ×2</b></td><td>Always active, cannot be changed</td></tr></table>
+
+<h3>🔁 How to change or revert it</h3>
+<p><b>In the app:</b> open Freefall → <b>Settings → Shortcuts</b> and record a new combo for <i>Push to talk (hold)</i> (or click <i>Restore ⌃Space</i>).</p>
+<p><b>From the CLI:</b> Freefall stores shortcuts as raw JSON bytes under the <code>companion</code> key in <code>ai.freefall.app</code>:</p>
+<pre><code># Set Push to talk to ⌃⇧Space (Control + Shift + Space)
+python3 -c '
+import json, subprocess
+raw = json.dumps({
+    "talk": {"keyCode": 49, "modifiers": ["control", "shift"]},
+    "open": {"keyCode": 49, "modifiers": ["shift", "cmd"]},
+    "memoryEnabled": True,
+}, separators=(",", ":")).encode()
+subprocess.run(["defaults", "write", "ai.freefall.app", "companion", "-data", raw.hex()], check=True)
+'
+# Restart Freefall and verify:
+freefall doctor</code></pre>
 
 <h2>🗣️ Pick a speech model</h2>
 <table><tr><th>Model</th><th>Size</th><th>Notes</th></tr>
@@ -48,7 +83,7 @@
 <ol class="steps">
 <li><h3>🔑 Fix the key first</h3><p>Open Freefall → <b>Settings › Models</b> and enter a valid key from <a href="https://openrouter.ai/keys">openrouter.ai/keys</a>, on an account that has credits. Or pick another provider.</p>
 <pre><code>freefall doctor --ping     # sends a short test request to each model</code></pre></li>
-<li><h3>🎤 Say something</h3><p>Hold <b>⌃ Control + Space</b> and say "scroll down". You should see the words appear, then a plan. The app asks for Microphone access the first time.</p></li>
+<li><h3>🎤 Say something</h3><p>Hold <b>⌃⇧Space (Control + Shift + Space)</b> and say "scroll down". You should see the words appear, then a plan. The app asks for Microphone access the first time.</p></li>
 <li><h3>🖥️ Or test it from the CLI</h3>
 <pre><code>freefall run --voice --dry-run --provider openrouter:anthropic/claude-haiku-5.5</code></pre></li>
 </ol>

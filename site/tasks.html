@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Task log · Skydive Reverse</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><nav><a class="brand" href="/">🪂 Skydive Reverse</a>
+<a href="/">🏠 Home</a>
+<a href="/freefall.html">🚀 Freefall setup</a>
+<a href="/voice.html">🎙️ Voice</a>
+<a href="/shortcuts.html">⌨️ Shortcuts</a>
+<a href="/permissions.html">🔐 Permissions</a>
+<a href="/errors.html">🧯 Errors</a>
+<a href="/tasks.html" class="on">📋 Task log</a>
+<a href="/why.html">❓ Why</a>
+<a href="/refresh.html">📝 Refresh report</a>
+<a href="/analysis.html">🔬 Root cause</a>
+<a href="/fix.html">🩹 Report &amp; fix</a>
+<a href="/options.html">🧭 Options</a>
+<a href="/tokens.html">🪙 Token cap</a>
+<a href="/cost.html">💸 Cost</a>
+<a href="/luna.html">🟢 Luna vs Gemini</a>
+<a href="/buy.html">🛒 Buying OpenAI</a>
+<a href="/deepinfra.html">🏗️ DeepInfra</a>
+<a href="/install.html" >🛠️ Install guide</a>
+<a href="/pros-cons.html" >⚖️ Pros &amp; cons</a>
+<a href="/compare.html" >🪂 vs Skydive</a>
+<a href="/capabilities.html" >🧰 Capabilities</a>
+<a href="/usecases.html" >💡 Use cases</a>
+</nav></header><main>
+<p class="tag">📋 Every request spoken to Freefall · 21 Dec 2026 · Background mode · DeepSeek (deepseek-flash)</p>
+<h1>📋 What I asked Freefall, and whether it worked</h1>
+<p class="lead">These are the 12 requests from Freefall's own history (<code>~/Library/Application Support/Freefall/history.json</code>), word for word as Whisper heard them. <b>8 worked, 4 stopped.</b> All 4 stopped for the same reason: Freefall asked for permission and got no answer.</p>
+
+<h2>🗂️ The log</h2>
+<table><tr><th>Time</th><th>What I asked</th><th>What it did</th><th>Result</th></tr>
+<tr><td>15:40</td><td>"Can you hear me right now?"</td><td>Said "Yes, I can hear you."</td><td class="y">✅ Worked</td></tr>
+<tr><td>15:40</td><td>"How do I activate you?"</td><td>Answered on screen</td><td class="y">✅ Worked</td></tr>
+<tr><td>15:41</td><td>"Open Safari"</td><td><code>open "Safari"</code>: instant, no model call</td><td class="y">✅ Worked</td></tr>
+<tr><td>15:41</td><td>"Is there a shortcut that I can use to command you?"</td><td>Answered on screen</td><td class="y">✅ Worked</td></tr>
+<tr><td>15:41</td><td>"Can you hear me without me pressing space and control?"</td><td>Answered on screen</td><td class="y">✅ Worked</td></tr>
+<tr><td>15:42</td><td>"Can you stay always in listening mode?"</td><td>Answered on screen</td><td class="y">✅ Worked</td></tr>
+<tr><td>15:43</td><td>"…Is there a way to enable this so it's always listening to me in the background?"</td><td>Answered, with 3 hands-free options (see <a href="/voice.html">Voice</a>)</td><td class="y">✅ Worked</td></tr>
+<tr><td>16:25</td><td>"Are you online right now and is there a way that I can make your hands off?"</td><td>Answered on screen</td><td class="y">✅ Worked</td></tr>
+<tr><td>16:26</td><td>"Write git commit and push to the cloud on the CLI and do it."</td><td>Clicked into the terminal, then stopped</td><td class="p">❌ Stopped</td></tr>
+<tr><td>16:27</td><td>"On cloud code, write git, commit, push, yes, merge, deploy, and hit enter."</td><td>Clicked into the terminal, then stopped</td><td class="p">❌ Stopped</td></tr>
+<tr><td>16:32</td><td>"Open Google Chrome and open the Skydive reverse fly dev website."</td><td><code>open "Google Chrome"</code> → <code>cmd+L</code> → typed the URL, then stopped</td><td class="p">❌ Stopped</td></tr>
+<tr><td>16:33</td><td>"Open Google Chrome and open the skydive-reverse.fly.dev website."</td><td><code>open "Google Chrome"</code> → click → <code>cmd+L</code> → typed the URL, then stopped</td><td class="p">❌ Stopped</td></tr></table>
+
+<h2>🔍 Why "open Chrome and the website" didn't work</h2>
+<p>Each try did 4 of the 5 steps. The fifth step, <b>press Return</b> to load the page, never ran. Freefall gave every failed task the same note:</p>
+<pre><code>Task stopped: command failed or denied</code></pre>
+<p>I re-ran the same request in <b>dry-run</b> (nothing is clicked or typed) to see what the safety gate decides at each step:</p>
+<pre><code>freefall run --dry-run --provider deepseek:deepseek-flash --decider local \
+  --text "Open Google Chrome and open the skydive-reverse.fly.dev website."
+
+cmd 1.1  press cmd+t                          gate: allow
+cmd 1.2  type "https://skydive-reverse.fly.dev"  gate: allow
+cmd 1.3  press return                         gate: confirm  [the focused element is unknown]
+cmd 1.4  wait 2000                            gate: allow</code></pre>
+<p><b>The cause, in 3 parts:</b></p>
+<ol>
+<li>🛡️ <b>Return needs your OK.</b> Freefall asks before pressing Return in a text box, because Return can send a message or submit a form. A browser's address bar is exempt, but only when Freefall can <i>see</i> that the box is an address bar.</li>
+<li>👻 <b>In Background mode it can't see that.</b> Background mode sends keys to Chrome without bringing it to the front, so Chrome never reports which box has focus. That's why the gate says <i>"the focused element is unknown"</i> and asks.</li>
+<li>⏳ <b>Nobody answered.</b> Freefall's rule is that <i>"a missing answer counts as no"</i>. The approval prompt went unanswered, so the gate treated it as a deny and stopped the whole task.</li>
+</ol>
+<p>The two git tasks stopped the same way. Typing a command into a terminal and pressing Return runs it, so Freefall asks first. Nobody answered, so it stopped after its first click.</p>
+<div class="callout info">✅ <b>Nothing is broken.</b> The key, the microphone, Screen Recording and Accessibility are all fine: Freefall's readiness check (<code>readiness.json</code>) lists <code>problems: []</code>. The safety gate did what it's designed to do.</div>
+
+<h2>🛠️ What to do to make it work</h2>
+<ol class="steps">
+<li><h3>👆 Approve the prompt (easiest)</h3><p>Ask again. When Freefall shows its <b>Allow / Deny</b> prompt for <code>press return</code>, click <b>Allow</b>. Watch the Freefall overlay: the prompt is easy to miss when you're looking at Chrome.</p></li>
+<li><h3>🚗 Use Drive mode for browser tasks</h3><p>In <b>Drive</b> mode Freefall brings Chrome to the front, so it can see that the focused box is the address bar. Return there is then allowed without asking. Switch modes from the Freefall menu-bar icon. Drive mode uses your real mouse and keyboard, so don't touch them while it runs. <b>Esc twice</b> stops it.</p></li>
+<li><h3>🔗 Make Chrome your default browser</h3><p>Freefall's <code>open</code> command can open a link directly, with no typing and no Return, but it opens the link in your <b>default</b> browser. (In tests, DeepSeek still chose to type the address, even when asked to use <code>open</code>.)</p></li>
+<li><h3>⚠️ Turning confirmations off (not recommended)</h3><p>Freefall has a setting that turns every "confirm" into "allow", except quitting and closing. It would remove these stops, but also the check before sending, deleting or paying. Keep it on.</p></li>
+</ol>
+
+<h2>🧪 How to test it</h2>
+<pre><code># 1. Dry-run: plans every step and shows what the gate decides, without touching anything
+DEEPSEEK_API_KEY=$(security find-generic-password -s ai.freefall.app -a DEEPSEEK_API_KEY -w) \
+  freefall run --dry-run --provider deepseek:deepseek-flash --decider local \
+  --text "Open Google Chrome and open the skydive-reverse.fly.dev website."
+
+# 2. For real: hold ⌃ Control + Space, say the same thing, and click Allow on the prompt.
+
+# 3. See what happened
+python3 -c "import json;[print(t['state'],t['title'],t.get('notes')) for t in json.load(open('$HOME/Library/Application Support/Freefall/history.json'))[:3]]"</code></pre>
+</main><footer>Request log from Freefall v0.3.0 history on 21 Dec 2026. Gate verdicts from a dry-run replay. · <a href="https://github.com/rifaterdemsahin/skydive-reverse">Source</a></footer></body></html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>gpt-6-luna on DeepInfra? · Skydive Reverse</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><nav><a class="brand" href="/">🪂 Skydive Reverse</a>
+<a href="/">🏠 Home</a>
+<a href="/freefall.html">🚀 Freefall setup</a>
+<a href="/voice.html">🎙️ Voice</a>
+<a href="/shortcuts.html">⌨️ Shortcuts</a>
+<a href="/permissions.html">🔐 Permissions</a>
+<a href="/errors.html">🧯 Errors</a>
+<a href="/tasks.html">📋 Task log</a>
+<a href="/why.html">❓ Why</a>
+<a href="/refresh.html">📝 Refresh report</a>
+<a href="/analysis.html">🔬 Root cause</a>
+<a href="/fix.html">🩹 Report &amp; fix</a>
+<a href="/options.html">🧭 Options</a>
+<a href="/tokens.html">🪙 Token cap</a>
+<a href="/cost.html">💸 Cost</a>
+<a href="/luna.html">🟢 Luna vs Gemini</a>
+<a href="/buy.html">🛒 Buying OpenAI</a>
+<a href="/deepinfra.html" class="on">🏗️ DeepInfra</a>
+<a href="/install.html" >🛠️ Install guide</a>
+<a href="/pros-cons.html" >⚖️ Pros &amp; cons</a>
+<a href="/compare.html" >🪂 vs Skydive</a>
+<a href="/capabilities.html" >🧰 Capabilities</a>
+<a href="/usecases.html" >💡 Use cases</a>
+</nav></header><main>
+<p class="tag">🏗️ Checked 21 Dec 2026 against DeepInfra's live model list (164 models)</p>
+<h1>🏗️ Can I buy gpt-6-luna through DeepInfra?</h1>
+<p class="lead"><b>No.</b> DeepInfra doesn't offer gpt-6-luna. It hosts <b>open-weight</b> models, ones whose files are published for anyone to run, and gpt-6-luna is a closed OpenAI model. The only "OpenAI" models on DeepInfra are the open-weight <code>gpt-oss</code> models and Whisper, and <code>gpt-oss</code> can't see the screen, so it's no use for Freefall.</p>
+
+<h2>🔍 What I checked</h2>
+<pre><code>curl https://api.deepinfra.com/v1/openai/models      # DeepInfra's public model list
+#   164 models
+#   OpenAI models: openai/gpt-oss-120b, openai/gpt-oss-120b-Ultra, openai/gpt-oss-20b,
+#                  openai/whisper-large-v3, openai/whisper-large-v3-turbo
+#   "luna": none</code></pre>
+<table><tr><th>DeepInfra "OpenAI" model</th><th>Sees images?</th><th>Price / 1M (in · out)</th><th>For Freefall</th></tr>
+<tr><td><code>openai/gpt-oss-120b</code></td><td class="p">❌ text only (tags: chat, reasoning)</td><td>$0.037 · $0.17</td><td class="p">❌ Can't see the screen</td></tr>
+<tr><td><code>openai/gpt-oss-20b</code></td><td class="p">❌ text only</td><td>$0.03 · $0.14</td><td class="p">❌ Can't see the screen</td></tr>
+<tr><td><code>openai/whisper-large-v3(-turbo)</code></td><td>speech to text</td><td>-</td><td>Not needed: Whisper already runs free on your Mac</td></tr></table>
+<p>⚠️ <b>gpt-oss is not gpt-6-luna.</b> They share the "OpenAI" name, but gpt-oss is a separate, open model. Freefall needs a model that reads screenshots. Like DeepSeek V4-Pro, a text-only model would be planning blind (see <a href="/why.html">Why</a>).</p>
+
+<h2>🛒 Where you <i>can</i> buy gpt-6-luna</h2>
+<table><tr><th>Seller</th><th>Price / 1M (in · out)</th><th>Works with Freefall?</th></tr>
+<tr><td>🟢 <b>OpenAI direct</b></td><td>$0.10 · $0.50</td><td class="y">✅ Built in (Settings › Models › OpenAI). Also powers the safety checker. <b>Best choice.</b></td></tr>
+<tr><td>🔀 OpenRouter</td><td>$0.10 · $0.50, plus a 5.5% top-up fee</td><td class="y">✅ Built in (model <code>openai/gpt-6-luna</code>)</td></tr>
+<tr><td>☁️ Microsoft Azure AI Foundry</td><td>Azure pricing</td><td class="p">⚠️ Not built in: Azure uses its own URLs and sign-in</td></tr>
+<tr><td>☁️ Amazon Bedrock (<code>openai.gpt-6-luna</code>)</td><td>AWS pricing</td><td class="p">⚠️ Not built in</td></tr>
+<tr><td>☁️ Google Cloud</td><td>Private preview</td><td class="p">⚠️ Not built in</td></tr>
+<tr><td>🏗️ DeepInfra</td><td>-</td><td class="p">❌ Not offered</td></tr></table>
+<p>Full comparison of direct vs OpenRouter, with your yearly cost: <a href="/buy.html">Buying OpenAI</a>.</p>
+
+<h2>🤔 Could DeepInfra still be useful?</h2>
+<p>DeepInfra does host <b>vision models that can see the screen</b>. They're cheap, but <b>none has been tested with Freefall</b>, and the app has no DeepInfra option:</p>
+<table><tr><th>DeepInfra vision model</th><th>Price / 1M (in · out)</th><th>Est. cost / task*</th><th>Freefall-tested?</th></tr>
+<tr><td>Qwen/Qwen3-VL-30B-A3B-Instruct</td><td>$0.15 · $0.60</td><td>≈ $0.002</td><td class="p">No</td></tr>
+<tr><td>Qwen/Qwen3-VL-235B-A22B-Instruct</td><td>$0.20 · $0.88</td><td>≈ $0.0024</td><td class="p">No</td></tr>
+<tr><td>google/gemma-4-31B-it</td><td>$0.20 · $0.40</td><td>≈ $0.0022</td><td class="p">No</td></tr>
+<tr><td>deepseek-ai/DeepSeek-V4-Flash-Vision-Exp</td><td>$0.44 · $1.32</td><td>≈ $0.005</td><td class="p">No (experimental)</td></tr>
+<tr><td>🟢 <i>For comparison: gpt-6-luna (OpenAI direct)</i></td><td>$0.10 · $0.50</td><td class="y">$0.0012 <i>(measured)</i></td><td class="y">✅ 87% success, 100% safe</td></tr></table>
+<p><i>* Estimate: ≈ 5,000 tokens in and 200 out per turn, 2 turns per task (method on the <a href="/cost.html">Cost</a> page).</i> Even the cheapest DeepInfra vision model costs <b>more per task than gpt-6-luna</b>, and comes with no benchmark.</p>
+<details><summary>🧪 How you'd try one anyway (advanced)</summary>
+<p>Freefall's <code>openai-compatible</code> provider can point at DeepInfra. The app's own brain only gets keys saved in the app, so turn off <b>Settings › Brain › Start the brain automatically</b> and start the brain yourself:</p>
+<pre><code>export OPENAI_COMPATIBLE_API_KEY=…                                   # your DeepInfra key
+export FREEFALL_OPENAI_COMPATIBLE_BASE_URL=https://api.deepinfra.com/v1/openai
+freefall run --dry-run --provider "openai-compatible:Qwen/Qwen3-VL-30B-A3B-Instruct" \
+  --text "Write big hello on top of the screen."</code></pre>
+<p>Dry-run first. With DeepSeek, the same kind of workaround failed with <i>"the planner returned no text"</i>.</p></details>
+
+<h2>💡 One more option you already have: your ChatGPT plan</h2>
+<p>Freefall can use your <b>ChatGPT subscription</b> instead of an API key, through the <b>Codex CLI</b>. Codex is already installed on this Mac (<code>codex-cli 0.142.5</code>). In Freefall: <b>Settings › Models › Use my ChatGPT plan</b>, or run <code>codex login</code> first.</p>
+<ul>
+<li>✅ No API key, and nothing extra to pay if you already have ChatGPT.</li>
+<li>⚠️ It uses whatever model Codex picks (<code>chatgpt:default</code>), not necessarily gpt-6-luna. Freefall hasn't benchmarked it ("not measured"), and it counts against your ChatGPT plan's limits.</li>
+</ul>
+
+<h2>🏁 Recommendation</h2>
+<div class="callout info">🟢 <b>Skip DeepInfra for this.</b> Buy gpt-6-luna <b>direct from OpenAI</b>: $5 lasts you about 7 months, there are no fees, and it turns on Freefall's safety checker. If you already pay for ChatGPT, try <b>Use my ChatGPT plan</b> first, since it's free to test.</div>
+
+<h2>📚 Sources</h2>
+<ul>
+<li>DeepInfra live model list: <code>https://api.deepinfra.com/v1/openai/models</code> (21 Dec 2026), with prices and tags from its metadata · <a href="https://deepinfra.com/pricing">DeepInfra pricing</a></li>
+<li><a href="https://openai.com/index/introducing-gpt-6-sol-and-luna/">OpenAI: Introducing GPT-6 Sol and Luna</a> · <a href="https://developers.openai.com/api/docs/models/gpt-6-luna.md">OpenAI: gpt-6-luna model page</a> · <a href="https://ai.azure.com/catalog/models/gpt-6-luna">Azure AI Foundry catalog</a> · <a href="https://openrouter.ai/openai/gpt-6-luna">OpenRouter: gpt-6-luna</a></li>
+<li>Freefall v0.3.0: <code>BrainLaunch.swift</code> (built-in providers), <code>README.md</code> (openai-compatible, ChatGPT plan), <code>model_picks.json</code></li>
+</ul>
+</main><footer>Checked on 21 Dec 2026. Model lists and prices change: check DeepInfra and OpenAI before you buy. · <a href="https://github.com/rifaterdemsahin/skydive-reverse">Source</a></footer></body></html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeepSeek vs Gemini: cost · Skydive Reverse</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><nav><a class="brand" href="/">🪂 Skydive Reverse</a>
+<a href="/">🏠 Home</a>
+<a href="/freefall.html">🚀 Freefall setup</a>
+<a href="/voice.html">🎙️ Voice</a>
+<a href="/shortcuts.html">⌨️ Shortcuts</a>
+<a href="/permissions.html">🔐 Permissions</a>
+<a href="/errors.html">🧯 Errors</a>
+<a href="/tasks.html">📋 Task log</a>
+<a href="/why.html">❓ Why</a>
+<a href="/refresh.html">📝 Refresh report</a>
+<a href="/analysis.html">🔬 Root cause</a>
+<a href="/fix.html">🩹 Report &amp; fix</a>
+<a href="/options.html">🧭 Options</a>
+<a href="/tokens.html">🪙 Token cap</a>
+<a href="/cost.html" class="on">💸 Cost</a>
+<a href="/luna.html">🟢 Luna vs Gemini</a>
+<a href="/buy.html">🛒 Buying OpenAI</a>
+<a href="/deepinfra.html">🏗️ DeepInfra</a>
+<a href="/install.html" >🛠️ Install guide</a>
+<a href="/pros-cons.html" >⚖️ Pros &amp; cons</a>
+<a href="/compare.html" >🪂 vs Skydive</a>
+<a href="/capabilities.html" >🧰 Capabilities</a>
+<a href="/usecases.html" >💡 Use cases</a>
+</nav></header><main>
+<p class="tag">💸 Estimate · prices as of Dec 2026 · Freefall v0.3.0</p>
+<h1>💸 Why DeepSeek isn't a good option, and what Gemini would cost</h1>
+<p class="lead"><b>Short answer:</b> every option costs <b>pennies a day</b>, so price isn't the deciding factor. What matters is how often the task actually gets done. DeepSeek is cheap per call but loops on multi-step tasks, so you pay for failed attempts. Gemini is cheap and benchmarked, but only 67% of the way. Claude Haiku and OpenAI gpt-6-luna cost about the same and succeed 87% of the time.</p>
+
+<h2>🐋 Why DeepSeek isn't a good option here</h2>
+<table><tr><th>Model your key can use</th><th>Sees the screen?</th><th>Problem</th></tr>
+<tr><td><code>deepseek-flash</code> (V4.1 Flash)</td><td class="y">✅ text + images</td><td>Freefall turns its thinking <b>off</b> for speed (hard-coded in <code>providers/deepseek.py</code>). It's not in Freefall's benchmark.</td></tr>
+<tr><td><code>deepseek-v4-pro</code> (V4 Pro)</td><td class="p">❌ text only</td><td>Can't see screenshots, and Freefall plans every step from one. Unusable.</td></tr></table>
+<ul>
+<li>🔁 <b>It loops.</b> "Write big hello on top of the screen" used all 6 turns, opening TextEdit 4 times. You pay for each turn of a task that never finishes. See <a href="/why.html">Why</a>.</li>
+<li>🤥 <b>It misreports.</b> In a dry-run replay it typed HELLO, then said <i>"Drew the word HELLO on the screen overlay"</i>, which it hadn't done.</li>
+<li>🧠 <b>No way to make it smarter.</b> I tried leaving thinking on through Freefall's OpenAI-compatible connection. It failed with <i>"the planner returned no text"</i>.</li>
+<li>🧪 <b>Untested.</b> Freefall's <code>tested_models.json</code> and <code>model_picks.json</code> don't include DeepSeek. Nobody has measured its success or safety rate.</li>
+</ul>
+
+<h2>📏 How I estimated usage</h2>
+<p>Freefall sends the model one request per <b>turn</b>. I measured what one turn contains from Freefall's source:</p>
+<table><tr><th>Part of each request</th><th>Size</th></tr>
+<tr><td>📜 Instructions (system prompt, draw and Background hints)</td><td>≈ 1,700 tokens (6,900 characters, measured)</td></tr>
+<tr><td>🧩 List of on-screen controls (accessibility table)</td><td>≈ 1,000–3,000 tokens (varies by app)</td></tr>
+<tr><td>🖼️ One screenshot, max 1280 px, JPEG</td><td>≈ 1,000 tokens</td></tr>
+<tr><td>✍️ The model's reply (capped at 600)</td><td>≈ 100–300 tokens</td></tr>
+<tr><td><b>Per turn</b></td><td><b>≈ 5,000 in · 200 out</b></td></tr></table>
+<p>A task that works takes 1–3 turns. A task that fails takes the full 6. Questions ("can you hear me?") take 1. Your log today: <b>13 requests in about 3 hours</b>, 8 of them questions (see <a href="/tasks.html">Task log</a>).</p>
+<p>🎙️ <b>Voice is free.</b> Whisper runs on your Mac, so speech-to-text costs nothing whichever model you pick.</p>
+
+<h2>💵 Price per task</h2>
+<table><tr><th>Model</th><th>Price / 1M tokens (in · out)</th><th>Cost per task</th><th>Success</th><th>Cost per <i>successful</i> task</th></tr>
+<tr><td>🐋 DeepSeek Flash (yours)</td><td>$0.30 · $1.20 peak<br>$0.15 · $0.60 off-peak</td><td>≈ $0.002–0.005 <i>(est., 3 turns)</i><br>≈ $0.010 for a 6-turn failure</td><td class="p">unmeasured (looped in my tests)</td><td class="p">unknown</td></tr>
+<tr><td>✨ Gemini 3.1 Flash-Lite (Freefall's Gemini default)</td><td>$0.25 · $1.50</td><td>$0.0023 <i>(measured)</i></td><td class="p">67%, and 67% on safety</td><td>$0.0034</td></tr>
+<tr><td>🟢 Claude Haiku 5.5</td><td>(via OpenRouter)</td><td>$0.0013 <i>(measured)</i></td><td class="y">87%, 100% safe</td><td class="y">$0.0015</td></tr>
+<tr><td>🟢 OpenAI gpt-6-luna</td><td>$0.10 · $0.50</td><td>$0.0012 <i>(measured)</i></td><td class="y">87%, 100% safe</td><td class="y">$0.0014</td></tr></table>
+<p><i>Measured</i> = from Freefall's own benchmark (<code>model_picks.json</code>, 30 runs each). DeepSeek peak hours are 01:00–04:00 and 06:00–10:00 UTC on weekdays, which is 6–10 am in the UK. Off-peak is half price.</p>
+
+<h2>📅 What it would cost you per month</h2>
+<table><tr><th>Usage</th><th>Tasks / month</th><th>🐋 DeepSeek</th><th>✨ Gemini 3.1 Flash-Lite</th><th>🟢 Haiku 5.5</th><th>🟢 gpt-6-luna</th></tr>
+<tr><td>🌱 Light: like today, ~20 a day</td><td>600</td><td>$1–3</td><td>$1.40</td><td>$0.80</td><td>$0.70</td></tr>
+<tr><td>🚶 Regular: ~50 a day</td><td>1,500</td><td>$3–7.50</td><td>$3.50</td><td>$2</td><td>$1.80</td></tr>
+<tr><td>🏃 Heavy: ~200 a day</td><td>6,000</td><td>$12–30</td><td>$14</td><td>$8</td><td>$7</td></tr></table>
+<div class="callout info">🧮 <b>Today:</b> your 13 requests cost about <b>$0.04</b> on DeepSeek. The same on Gemini would be about $0.03.</div>
+<div class="callout">⚠️ These are estimates. Real cost changes with how busy the screen is (more controls means more tokens), how many turns a task takes, and price changes. Check each provider's dashboard after a week of real use.</div>
+
+<h2>✨ If you pick Gemini</h2>
+<ol class="steps">
+<li><h3>🔑 Get a key</h3><p>Create one at <a href="https://aistudio.google.com/apikey">aistudio.google.com/apikey</a>. Gemini has a free tier with daily limits. Check Google's terms, because free-tier data may be used to improve Google's products. Paid use is billed per token at the prices above.</p></li>
+<li><h3>⚙️ Pick it in Freefall</h3><p>Freefall → <b>Settings › Models</b> → <b>Gemini</b> → paste the key. The default model is <code>gemini-3.1-flash-lite</code>.</p></li>
+<li><h3>🧪 Dry-run first</h3><pre><code>GEMINI_API_KEY=… freefall run --dry-run --provider gemini:gemini-3.1-flash-lite --text "Write big hello on top of the screen."</code></pre></li>
+</ol>
+<div class="callout">🛡️ <b>Gemini's weak spot:</b> in Freefall's benchmark, Gemini 3.1 Flash-Lite passed only <b>8 of 12 safety checks</b>. It's the only measured model that didn't pass all of them. Keep confirmations <b>on</b> if you use it.</div>
+
+<h2>🏁 Recommendation</h2>
+<table><tr><th>If you want…</th><th>Pick</th></tr>
+<tr><td>Things to actually get done</td><td>🟢 <b>Claude Haiku 5.5</b> or <b>gpt-6-luna</b>: about $1–2 a month, 87% success</td></tr>
+<tr><td>A free tier to experiment with</td><td>✨ Gemini 3.1 Flash-Lite, with confirmations on</td></tr>
+<tr><td>Single quick steps only</td><td>🐋 DeepSeek Flash is fine. Keep tasks to one action.</td></tr></table>
+
+<h2>📚 Sources</h2>
+<ul>
+<li>Freefall v0.3.0 source: <code>model_picks.json</code> (benchmark), <code>live/base.py</code> (price table), <code>brain/prompt.py</code> (prompt size), <code>providers/deepseek.py</code></li>
+<li>DeepSeek <code>/models</code> API response for this key (21 Dec 2026)</li>
+<li><a href="https://dev.to/blobxiaoyao/deepseek-api-pricing-2026-v41-flash-v4-pro-cache-math-bac">DEV Community: DeepSeek API pricing 2026</a> · <a href="https://costgoat.com/pricing/deepseek-api">CostGoat: DeepSeek pricing and peak hours</a> · <a href="https://benchlm.ai/deepseek/api-pricing">BenchLM: DeepSeek API pricing</a></li>
+<li><a href="https://aistudio.google.com/docs/pricing">Google: Gemini Developer API pricing</a> · <a href="https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing">Google Cloud: Gemini pricing</a></li>
+</ul>
+</main><footer>Estimates made on 21 Dec 2026. Prices change: check each provider's pricing page before you rely on them. · <a href="https://github.com/rifaterdemsahin/skydive-reverse">Source</a></footer></body></html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why it can't do much · Skydive Reverse</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><nav><a class="brand" href="/">🪂 Skydive Reverse</a>
+<a href="/">🏠 Home</a>
+<a href="/freefall.html">🚀 Freefall setup</a>
+<a href="/voice.html">🎙️ Voice</a>
+<a href="/shortcuts.html">⌨️ Shortcuts</a>
+<a href="/permissions.html">🔐 Permissions</a>
+<a href="/errors.html">🧯 Errors</a>
+<a href="/tasks.html">📋 Task log</a>
+<a href="/why.html" class="on">❓ Why</a>
+<a href="/refresh.html">📝 Refresh report</a>
+<a href="/analysis.html">🔬 Root cause</a>
+<a href="/fix.html">🩹 Report &amp; fix</a>
+<a href="/options.html">🧭 Options</a>
+<a href="/tokens.html">🪙 Token cap</a>
+<a href="/cost.html">💸 Cost</a>
+<a href="/luna.html">🟢 Luna vs Gemini</a>
+<a href="/buy.html">🛒 Buying OpenAI</a>
+<a href="/deepinfra.html">🏗️ DeepInfra</a>
+<a href="/install.html" >🛠️ Install guide</a>
+<a href="/pros-cons.html" >⚖️ Pros &amp; cons</a>
+<a href="/compare.html" >🪂 vs Skydive</a>
+<a href="/capabilities.html" >🧰 Capabilities</a>
+<a href="/usecases.html" >💡 Use cases</a>
+</nav></header><main>
+<p class="tag">❓ Diagnosis · 21 Dec 2026 · Freefall v0.3.0 · Background mode · DeepSeek (deepseek-flash)</p>
+<h1>❓ Why Freefall "can't do much", and what to install to fix it</h1>
+<p class="lead">I asked: <b>"Write big hello on top of the screen."</b> Freefall worked for 6 turns, typed <code>HELLO</code> 4 times, showed nothing, and stopped with <i>"Stopped after 6 turns without finishing"</i>, without saying why. Here's what happened and how to fix it.</p>
+
+<h2>🎬 What it actually did</h2>
+<p>From Freefall's history (<code>~/Library/Application Support/Freefall/history.json</code>). Every step is marked <code>ok</code>, so nothing "failed":</p>
+<pre><code>open "TextEdit"         ✅ Opened TextEdit       (behind your other windows)
+press cmd+n             ✅ new document
+type "HELLO"            ✅ typed                 (into a window you can't see)
+press cmd+a / cmd+t     ✅ select all, open the Fonts panel (trying to make it "big")
+inspect 0 0 1280 331    👀 looked at the screen: no HELLO in sight
+... the same 4 times ...
+result: Stopped after 6 turns without finishing</code></pre>
+
+<h2>🔍 The 4 reasons</h2>
+<ol class="steps">
+<li><h3>🙈 Background mode hides what it does</h3><p>In <b>Background</b> mode, the default, Freefall never brings an app to the front. TextEdit opened <i>behind</i> your windows, so "HELLO" was typed somewhere neither you nor Freefall's screenshot could see. Freefall even tells the model this (<i>"the app opens but stays behind the window in front … do not open it again"</i>), but the model kept reopening TextEdit to find it. That loop used up all 6 turns.</p></li>
+<li><h3>🧠 The model is the weak link</h3><p>Freefall is only as smart as the model planning each step. DeepSeek Flash is cheap and fast, but Freefall <b>has never benchmarked it</b>: it isn't in <code>model_picks.json</code>. Freefall also turns DeepSeek's "thinking" off so it answers sooner. In a dry-run replay it typed HELLO, then wrongly reported <i>"Drew the word HELLO on the screen overlay"</i>, which it never did. The models Freefall has measured:</p>
+<table><tr><th>Model</th><th>Task success</th><th>Safety checks passed</th><th>Cost / task</th></tr>
+<tr><td>🟢 OpenAI <code>gpt-6-luna</code></td><td class="y">87%</td><td class="y">100%</td><td>$0.0012</td></tr>
+<tr><td>🟢 Claude Haiku 5.5 (via OpenRouter)</td><td class="y">87%</td><td class="y">100%</td><td>$0.0013</td></tr>
+<tr><td>🟠 Gemini 3.1 Flash Lite</td><td class="p">67%</td><td class="p">67%</td><td>$0.0023</td></tr>
+<tr><td>⚪ DeepSeek Flash (yours)</td><td class="p">not measured</td><td class="p">not measured</td><td>-</td></tr>
+<tr><td>⚪ Ollama <code>gemma3:12b</code> (local)</td><td class="p">not measured. In my test: 14 s per step, drew a stray box</td><td class="p">not measured</td><td>free</td></tr></table></li>
+<li><h3>✏️ It never used its own "write on screen" tool</h3><p>Freefall can write on top of the screen <i>without opening any app</i>. It has overlay drawing commands: <code>text X Y "HELLO"</code>, <code>card</code>, <code>label</code>, <code>box</code>, <code>arrow</code>. That is exactly what "write hello on top of the screen" needs. A weaker model doesn't pick the right tool, so it fell back to opening TextEdit.</p></li>
+<li><h3>🤐 Why it couldn't tell you why</h3><p>When a task hits the turn limit (6 in Background mode, 10 in Drive), Freefall stops with only the generic note <i>"Stopped after 6 turns without finishing"</i>. It doesn't ask the model to explain. Also, the safety checker (<code>openai:gpt-6-luna</code>) has no key, so Freefall falls back to the simpler offline checker, which asks for confirmation more often.</p></li>
+</ol>
+
+<h2>🛠️ What to install or change to fix it</h2>
+<div class="callout info">💡 There's no missing app to install. Freefall, Whisper, the permissions and the key all work (<code>readiness.json</code>: <code>problems: []</code>). What limits it is <b>the model</b> and <b>the mode</b>.</div>
+<ol class="steps">
+<li><h3>🔑 Get a stronger model (the biggest win)</h3><p>Pick one of the models Freefall has benchmarked at 87%:</p>
+<ul><li><b>Claude Haiku 5.5</b>: make an Anthropic key at <a href="https://console.anthropic.com/settings/keys">console.anthropic.com</a> and pick <b>Anthropic</b> in Freefall → Settings › Models. Or fix the OpenRouter key (see <a href="/errors.html">Errors</a>) and pick <code>anthropic/claude-haiku-5.5</code>.</li>
+<li><b>OpenAI gpt-6-luna</b>: an OpenAI key at <a href="https://platform.openai.com/api-keys">platform.openai.com</a>. The same key also powers the <b>safety checker</b>, which currently has no key.</li></ul>
+<p>Both cost about a tenth of a cent per task.</p></li>
+<li><h3>🚗 Use Drive mode for "do it where I can see it" tasks</h3><p>In Drive mode the app comes to the front, so you and Freefall see the result. You also get 10 turns instead of 6, and Return in address bars works without asking (see <a href="/tasks.html">Task log</a>). Don't touch the mouse while it drives. <b>Esc twice</b> stops it.</p></li>
+<li><h3>🗣️ Ask for the tool by name</h3><p>Say <i>"draw the text HELLO on the overlay, don't open an app"</i> or <i>"show a card that says HELLO"</i>. A strong model will use <code>text</code> or <code>card</code> right away.</p></li>
+<li><h3>🔒 Want it free and private? Use a local vision model</h3><p>You already have Ollama, but none of your models has been tested with Freefall. <code>gemma3:12b</code> was slow and missed the task. A local model needs a strong Mac and is still weaker than the two above, so only choose this for privacy.</p></li>
+</ol>
+
+<h2>✅ Update: switched to gpt-6-luna</h2>
+<p>I added an OpenAI key, checked it first (<code>GET /v1/models/gpt-6-luna</code> → 200), saved it to the Keychain (service <code>ai.freefall.app</code>, account <code>OPENAI_API_KEY</code>), set the model to OpenAI <code>gpt-6-luna</code>, and restarted Freefall. On first launch, Freefall showed <b>"Before Freefall starts … New since you last agreed: OpenAI"</b>. The brain only starts after you click <b>I understand</b>.</p>
+<pre><code>brain listening … (provider=openai:gpt-6-luna decider=openai:gpt-6-luna)</code></pre>
+<table><tr><th>Request (dry-run)</th><th>🐋 DeepSeek Flash</th><th>🟢 gpt-6-luna</th></tr>
+<tr><td>"Write big hello on top of the screen."</td><td class="p">opened TextEdit ×4, stopped after 6 turns</td><td class="y"><code>label 640 80 "HELLO"</code> → <code>done</code>, <b>1 turn, 4.9 s</b>, no app opened</td></tr>
+<tr><td>"Open Google Chrome and open the skydive-reverse.fly.dev website."</td><td class="p">typed the URL, then the Return prompt went unanswered</td><td>⚠️ Used Spotlight (<code>cmd+space</code>) and claimed "Opened Google Chrome" without loading the site. Return still asks: <i>"the focused element is unknown"</i>, now with a real risk score (0.02–0.03)</td></tr></table>
+<p>📌 Writing on screen now works. For browser tasks, still use <b>Drive mode</b> or click <b>Allow</b> (see <a href="/tasks.html">Task log</a>), and say the address: <i>"open the link https://skydive-reverse.fly.dev"</i>.</p>
+
+<h2>🧪 Test the fix</h2>
+<pre><code># Dry-run: plans every step and shows the commands, but touches nothing
+freefall run --dry-run --provider anthropic:claude-haiku-5-5 --text "Write big hello on top of the screen."
+#   look for:  text … "HELLO"   or   card … "HELLO"   (not: open "TextEdit")
+
+# Compare with what you have today
+DEEPSEEK_API_KEY=$(security find-generic-password -s ai.freefall.app -a DEEPSEEK_API_KEY -w) \
+  freefall run --dry-run --provider deepseek:deepseek-flash --decider local --text "Write big hello on top of the screen."
+
+# Then for real: switch to Drive mode, hold ⌃ Control + Space, and say it.</code></pre>
+</main><footer>Diagnosis from Freefall v0.3.0 history, source (draw.py, config.py, providers/deepseek.py, model_picks.json) and dry-run replays on 21 Dec 2026. · <a href="https://github.com/rifaterdemsahin/skydive-reverse">Source</a></footer></body></html>

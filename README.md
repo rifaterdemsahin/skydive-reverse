@@ -1,6 +1,6 @@
 # skydive-reverse
 
-**Site:** https://skydive-reverse.fly.dev (🚀 [Freefall setup, step by step](https://skydive-reverse.fly.dev/freefall.html) · 🎙️ [voice](https://skydive-reverse.fly.dev/voice.html) · 🧯 [errors](https://skydive-reverse.fly.dev/errors.html) · install guide · pros & cons · vs Skydive · capabilities · use cases)
+**Site:** https://skydive-reverse.fly.dev (🚀 [Freefall setup, step by step](https://skydive-reverse.fly.dev/freefall.html) · 🎙️ [voice](https://skydive-reverse.fly.dev/voice.html) · 🧯 [errors](https://skydive-reverse.fly.dev/errors.html) · 📋 [task log](https://skydive-reverse.fly.dev/tasks.html) · ❓ [why](https://skydive-reverse.fly.dev/why.html) · 📝 [refresh report](https://skydive-reverse.fly.dev/refresh.html) · 🔬 [root cause](https://skydive-reverse.fly.dev/analysis.html) · 🩹 [report & fix](https://skydive-reverse.fly.dev/fix.html) · 🧭 [options](https://skydive-reverse.fly.dev/options.html) · 🪙 [token cap](https://skydive-reverse.fly.dev/tokens.html) · 💸 [cost](https://skydive-reverse.fly.dev/cost.html) · 🟢 [luna vs gemini](https://skydive-reverse.fly.dev/luna.html) · 🛒 [buying openai](https://skydive-reverse.fly.dev/buy.html) · 🏗️ [deepinfra](https://skydive-reverse.fly.dev/deepinfra.html) · install guide · pros & cons · vs Skydive · capabilities · use cases)
 
 ## Run & test, in order
 
@@ -17,6 +17,16 @@ fly deploy                            # deploy site/ (nginx) to Fly.io
 ```
 
 Tools install to `~/skydive-tools` (override with `TOOLS_DIR`).
+
+## Local Freefall Shortcut Override
+
+Freefall's Push-to-Talk shortcut was changed from its default `⌃Space` to **`⌃⇧Space` (`Control + Shift + Space`)** so it doesn't collide with Skydive (or macOS input-source switching):
+
+- **Push to talk (hold):** `⌃⇧Space` (`keyCode: 49`, `modifiers: ["control", "shift"]`)
+- **Open command box:** `⇧⌘Space` (`keyCode: 49`, `modifiers: ["shift", "cmd"]`, unchanged)
+- **Emergency stop:** `Esc ×2` (always active)
+- **Where it's stored:** `defaults` domain `ai.freefall.app`, key `companion` (raw JSON `Data` blob), verified with `freefall doctor` (`Talk shortcut  ok`).
+- **Full guide:** [site/voice.html](site/voice.html) (GUI + CLI instructions to change or revert).
 
 ---
 

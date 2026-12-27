@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Permissions &amp; macOS 27.3 · Skydive Reverse</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><nav><a class="brand" href="/">🪂 Skydive Reverse</a>
+<a href="/">🏠 Home</a>
+<a href="/freefall.html">🚀 Freefall setup</a>
+<a href="/voice.html">🎙️ Voice</a>
+<a href="/shortcuts.html">⌨️ Shortcuts</a>
+<a href="/permissions.html" class="on">🔐 Permissions</a>
+<a href="/errors.html">🧯 Errors</a>
+<a href="/tasks.html">📋 Task log</a>
+<a href="/why.html">❓ Why</a>
+<a href="/refresh.html">📝 Refresh report</a>
+<a href="/analysis.html">🔬 Root cause</a>
+<a href="/fix.html">🩹 Report &amp; fix</a>
+<a href="/options.html">🧭 Options</a>
+<a href="/tokens.html">🪙 Token cap</a>
+<a href="/cost.html">💸 Cost</a>
+<a href="/luna.html">🟢 Luna vs Gemini</a>
+<a href="/buy.html">🛒 Buying OpenAI</a>
+<a href="/deepinfra.html">🏗️ DeepInfra</a>
+<a href="/install.html">🛠️ Install guide</a>
+<a href="/pros-cons.html">⚖️ Pros &amp; cons</a>
+<a href="/compare.html">🪂 vs Skydive</a>
+<a href="/capabilities.html">🧰 Capabilities</a>
+<a href="/usecases.html">💡 Use cases</a>
+</nav></header><main>
+<p class="tag">🔐 macOS 27.3 (26C62) · Freefall v0.3.0</p>
+<h1>🔐 Freefall permissions on macOS 27.3</h1>
+<p class="lead">If <b>Screen &amp; System Audio Recording</b> looks ON but <code>freefall doctor</code> still reports <code>MISSING</code>, and <b>Accessibility</b> looks empty, two macOS 27.3 facts explain both issues immediately.</p>
+
+<h2>1. Why Accessibility is empty on macOS 27.3</h2>
+<div class="callout info">On <b>macOS 27.3</b>, Apple moved control permissions for automation apps like Freefall out of <b>Privacy &amp; Security → Accessibility</b> and into <b>Privacy &amp; Security → System &amp; App Protection Override</b>.</div>
+<p>The old <b>Accessibility</b> pane now only lists screen readers and voice-control tools with an Accessibility designation, so it is normal for it to say <i>"Accessibility apps you install will appear here."</i></p>
+
+<h2>2. Why Screen Recording looks ON but fails</h2>
+<p>Two copies of <code>Freefall.app</code> exist on this Mac with the same bundle ID (<code>ai.freefall.app</code>) but <b>different code signatures</b>:</p>
+<table>
+<tr><th>Copy</th><th>Date</th><th>Signature</th><th>Status</th></tr>
+<tr>
+  <td><code>/Applications/Freefall.app</code></td>
+  <td>17 Dec</td>
+  <td><code>adhoc</code> (<code>cdhash 4b3c0714…</code>)</td>
+  <td class="p">Old installer copy</td>
+</tr>
+<tr>
+  <td><b><code>~/skydive-tools/freefall/app/build/Freefall.app</code></b></td>
+  <td>21 Dec</td>
+  <td><code>Freefall Local Signing</code> (<code>cdhash c7f667b9…</code>)</td>
+  <td class="y"><b>Running copy</b> (includes local patches)</td>
+</tr>
+</table>
+<p>Because macOS ties TCC permissions to the code signature, the toggle in System Settings can look ON while still pointing at the old ad-hoc copy — leaving the running build denied in <code>~/Library/Application Support/Freefall/readiness.json</code>.</p>
+
+<h2>3. Manual fix</h2>
+<ol class="steps">
+<li><h3>🖥️ Screen &amp; System Audio Recording</h3><p>Open <b>System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording</b>. Select <code>Freefall.app</code>, click <b>–</b> to remove the stale entry, then click <b>+</b>, press <code>Cmd+Shift+G</code>, paste:</p>
+<pre><code>/Users/rifaterdemsahin/skydive-tools/freefall/app/build/Freefall.app</code></pre>
+<p>Add it and turn its toggle ON.</p></li>
+<li><h3>🛡️ System &amp; App Protection Override</h3><p>Open <b>System Settings → Privacy &amp; Security → System &amp; App Protection Override</b>. If <code>Freefall.app</code> is already there, remove it with <b>–</b> first, then add <code>/Users/rifaterdemsahin/skydive-tools/freefall/app/build/Freefall.app</code> with <b>+</b> and allow it (you can limit it to chosen apps instead of bypassing system protections).</p></li>
+<li><h3>🔁 Restart &amp; verify</h3>
+<pre><code>osascript -e 'tell application id "ai.freefall.app" to quit'
+open /Users/rifaterdemsahin/skydive-tools/freefall/app/build/Freefall.app
+/Users/rifaterdemsahin/skydive-tools/freefall/.venv/bin/freefall doctor</code></pre>
+<p>Confirm <code>Freefall.app</code> reports <code>ok</code> for Screen Recording, Accessibility, and Talk shortcut (<code>⌃⇧Space</code>).</p></li>
+</ol>
+
+<h2>4. Ask Skydive to do it for you</h2>
+<p>Press <b>⌃Space</b> and paste or say this to <b>Skydive</b>:</p>
+<pre><code>Open System Settings, go to Privacy &amp; Security.
+
+1. Open Screen &amp; System Audio Recording. Select Freefall.app, click the minus (–) button at the bottom to remove the old entry, then click the plus (+) button, press Cmd+Shift+G, paste /Users/rifaterdemsahin/skydive-tools/freefall/app/build/Freefall.app, and add it. Make sure its toggle is ON.
+2. Go back to Privacy &amp; Security and open System &amp; App Protection Override (that's where macOS 27.3 puts Accessibility for automation apps). If Freefall.app is listed there, remove it with – first, then click +, press Cmd+Shift+G, paste /Users/rifaterdemsahin/skydive-tools/freefall/app/build/Freefall.app, add it, and allow it.
+3. Do NOT pick /Applications/Freefall.app — only /Users/rifaterdemsahin/skydive-tools/freefall/app/build/Freefall.app.
+4. Quit and reopen Freefall from /Users/rifaterdemsahin/skydive-tools/freefall/app/build/Freefall.app.</code></pre>
+
+<h2>✅ Related guides</h2>
+<ul>
+<li><a href="/shortcuts.html">⌨️ Shortcuts (Wispr Flow, Skydive &amp; Freefall)</a></li>
+<li><a href="/voice.html">🎙️ Freefall voice setup</a></li>
+<li><a href="/freefall.html">🚀 Freefall step-by-step setup</a></li>
+</ul>
+</main><footer>Recorded on macOS 27.3 (26C62) on 21 Dec 2026 (Freefall v0.3.0). · <a href="https://github.com/rifaterdemsahin/skydive-reverse">Source</a></footer></body></html>

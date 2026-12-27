@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buying OpenAI: direct vs OpenRouter · Skydive Reverse</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><nav><a class="brand" href="/">🪂 Skydive Reverse</a>
+<a href="/">🏠 Home</a>
+<a href="/freefall.html">🚀 Freefall setup</a>
+<a href="/voice.html">🎙️ Voice</a>
+<a href="/shortcuts.html">⌨️ Shortcuts</a>
+<a href="/permissions.html">🔐 Permissions</a>
+<a href="/errors.html">🧯 Errors</a>
+<a href="/tasks.html">📋 Task log</a>
+<a href="/why.html">❓ Why</a>
+<a href="/refresh.html">📝 Refresh report</a>
+<a href="/analysis.html">🔬 Root cause</a>
+<a href="/fix.html">🩹 Report &amp; fix</a>
+<a href="/options.html">🧭 Options</a>
+<a href="/tokens.html">🪙 Token cap</a>
+<a href="/cost.html">💸 Cost</a>
+<a href="/luna.html">🟢 Luna vs Gemini</a>
+<a href="/buy.html" class="on">🛒 Buying OpenAI</a>
+<a href="/deepinfra.html">🏗️ DeepInfra</a>
+<a href="/install.html" >🛠️ Install guide</a>
+<a href="/pros-cons.html" >⚖️ Pros &amp; cons</a>
+<a href="/compare.html" >🪂 vs Skydive</a>
+<a href="/capabilities.html" >🧰 Capabilities</a>
+<a href="/usecases.html" >💡 Use cases</a>
+</nav></header><main>
+<p class="tag">🛒 Buying guide · prices and fees as of Dec 2026 · for Freefall with gpt-6-luna</p>
+<h1>🛒 How to buy OpenAI for Freefall: direct or OpenRouter?</h1>
+<p class="lead"><b>Short answer: buy direct from OpenAI.</b> The model price is the same either way ($0.10 in · $0.50 out per million tokens). Going direct has <b>no fees</b>, and it unlocks Freefall's <b>OpenAI safety checker</b>, which an OpenRouter key alone doesn't. OpenRouter only makes sense if you want to switch between many models (Claude Haiku, Gemini, DeepSeek) with one key.</p>
+
+<h2>🧭 Your 3 options</h2>
+<table><tr><th>Option</th><th>How you pay</th><th>Fee</th><th>Freefall setup</th></tr>
+<tr><td>🟢 <b>1. OpenAI direct</b> (recommended)</td><td>Prepaid credits at <a href="https://platform.openai.com/settings/organization/billing">platform.openai.com › Billing</a>. Minimum <b>$5</b>, debit or credit card.</td><td class="y">None</td><td>Settings › Models → <b>OpenAI</b> → paste key. Planner <i>and</i> safety checker both use it.</td></tr>
+<tr><td>🔀 <b>2. OpenRouter credits</b></td><td>Buy credits at <a href="https://openrouter.ai/settings/credits">openrouter.ai › Credits</a>, used for any model.</td><td class="p"><b>5.5%</b> per card purchase, <b>$0.80 minimum</b> (5% with crypto)</td><td>Settings › Models → <b>OpenRouter</b> → model <code>openai/gpt-6-luna</code>. Safety checker stays offline unless you set one up by hand.</td></tr>
+<tr><td>🔑 <b>3. OpenRouter + your own OpenAI key (BYOK)</b></td><td>You still buy OpenAI credits direct, and OpenRouter routes the requests.</td><td>Free up to $25,000/month of use, then 5%</td><td>Extra hop, no benefit for Freefall alone.</td></tr></table>
+
+<h2>⚖️ OpenRouter vs direct</h2>
+<table><tr><th></th><th>🟢 OpenAI direct</th><th>🔀 OpenRouter</th></tr>
+<tr><td>💲 gpt-6-luna price</td><td>$0.10 · $0.50 / 1M</td><td>Same: $0.10 · $0.50 / 1M (no markup on tokens)</td></tr>
+<tr><td>🧾 Fee to add money</td><td class="y">$0</td><td class="p">5.5%, at least $0.80 each top-up</td></tr>
+<tr><td>🛡️ Freefall's safety checker</td><td class="y">✅ Works: the default <code>openai:gpt-6-luna</code> checker uses <code>OPENAI_API_KEY</code></td><td class="p">❌ Falls back to the offline checker, unless you set <code>decider = "structured:openrouter:…"</code> in <code>~/.config/freefall/config.toml</code></td></tr>
+<tr><td>🧰 Other models with one key</td><td>OpenAI models only</td><td class="y">✅ Claude Haiku 5.5, Gemini, DeepSeek, and hundreds more</td></tr>
+<tr><td>🔒 Who sees your screenshots</td><td class="y">OpenAI only</td><td>OpenRouter <i>and</i> OpenAI: one more company</td></tr>
+<tr><td>⏳ Credits expire</td><td>After 1 year</td><td>Check OpenRouter's terms</td></tr>
+<tr><td>🔁 Auto top-up</td><td>✅ "Auto-recharge", with a monthly limit you set</td><td>✅ Auto top-up available</td></tr>
+<tr><td>🩹 Your account today</td><td>New account needed</td><td class="p">Your current key fails: <code>HTTP 401: User not found</code> (see <a href="/errors.html">Errors</a>). You'd need a new account or key anyway.</td></tr></table>
+
+<h2>📏 Your usage</h2>
+<p>From your Freefall history: <b>13 requests in about 3 hours</b> today, 8 of them quick questions. Freefall's benchmark measured gpt-6-luna at <b>$0.0012 per task</b> (see <a href="/cost.html">Cost</a> for the method). Voice costs nothing, because Whisper runs on your Mac.</p>
+
+<h2>💵 Your cost: direct vs OpenRouter</h2>
+<table><tr><th>Usage</th><th>Tasks / month</th><th>Model cost / month</th><th>🟢 Direct, per year</th><th>🔀 OpenRouter, per year</th><th>Extra with OpenRouter</th></tr>
+<tr><td>🌱 Light (~20 a day, like today)</td><td>600</td><td>$0.72</td><td class="y"><b>$8.64</b></td><td>$9.44 <i>(one $10 top-up + $0.80 fee)</i></td><td class="p">+$0.80 (≈ 9%)</td></tr>
+<tr><td>🚶 Regular (~50 a day)</td><td>1,500</td><td>$1.80</td><td class="y"><b>$21.60</b></td><td>$23.20 <i>(two $11 top-ups, $0.80 each)</i></td><td class="p">+$1.60 (≈ 7%)</td></tr>
+<tr><td>🏃 Heavy (~200 a day)</td><td>6,000</td><td>$7.20</td><td class="y"><b>$86.40</b></td><td>$91.15 <i>(5.5%)</i></td><td class="p">+$4.75 (5.5%)</td></tr></table>
+<div class="callout info">💡 <b>The $0.80 minimum fee hurts small top-ups.</b> On a $5 top-up it's 16%. If you do use OpenRouter, top up $15 or more at a time, so the fee is the 5.5% rate.</div>
+<div class="callout info">🎯 <b>For you:</b> a single <b>$5</b> OpenAI credit purchase covers about <b>4,000 tasks</b>, roughly <b>7 months</b> at today's rate.</div>
+<div class="callout">⚠️ Estimates. Real cost depends on how busy your screen is and how many turns each task takes. Check the usage page on either dashboard after a week.</div>
+
+<h2>🛠️ Step by step: buy OpenAI direct</h2>
+<ol class="steps">
+<li><h3>👤 Sign up</h3><p>Create an account at <a href="https://platform.openai.com/signup">platform.openai.com</a>. This is the <b>API platform</b>, which is billed separately from a ChatGPT Plus subscription. Plus doesn't include API credits.</p></li>
+<li><h3>💳 Add credits</h3><p><b>Settings › Organization › Billing › Add payment details</b>. Use a debit or credit card; prepaid cards aren't accepted. Buy <b>$5</b>, the minimum.</p></li>
+<li><h3>🧯 Set a safety limit</h3><p>Turn <b>auto-recharge off</b>, or on with a low monthly limit such as $5. Set a monthly budget alert under <b>Limits</b>, so a runaway loop can't cost more than you expect.</p></li>
+<li><h3>🔑 Make a key</h3><p><a href="https://platform.openai.com/api-keys">platform.openai.com/api-keys</a> → <b>Create new secret key</b>. Give it a name like <i>freefall-mac</i>, and keep it out of chats, docs and git.</p></li>
+<li><h3>⚙️ Paste it into Freefall</h3><p>Freefall → <b>Settings › Models › OpenAI</b> → paste. The model defaults to <code>gpt-6-luna</code>. Quit and reopen Freefall, then check:</p>
+<pre><code>tail -3 ~/Library/Logs/Freefall/brain.log
+#   want: provider=openai:gpt-6-luna decider=openai:gpt-6-luna
+freefall doctor --ping       # sends a tiny test request</code></pre></li>
+<li><h3>🧪 Dry-run the task that failed</h3>
+<pre><code>OPENAI_API_KEY=$(security find-generic-password -s ai.freefall.app -a OPENAI_API_KEY -w) \
+  freefall run --dry-run --provider openai:gpt-6-luna --text "Write big hello on top of the screen."</code></pre></li>
+</ol>
+
+<h2>🔀 When OpenRouter <i>is</i> the way to go</h2>
+<ul>
+<li>🎛️ You want to <b>try several models</b> (Claude Haiku 5.5, Gemini, DeepSeek) without opening an account with each company.</li>
+<li>🟣 You want <b>Claude Haiku 5.5</b> as well, which is Freefall's OpenRouter default (87% success, 100% safe).</li>
+<li>🧾 You prefer <b>one bill</b> for everything, and the 5.5% fee doesn't bother you.</li>
+</ul>
+<p>Otherwise, for gpt-6-luna alone, direct is cheaper and simpler, and it gets you the safety checker.</p>
+
+<h2>🏁 Recommendation</h2>
+<div class="callout info">🟢 <b>Buy $5 of OpenAI credit direct, with auto-recharge off.</b> Paste the key into Freefall and dry-run first. That's months of use, Freefall's full safety checker, and no fees. Add OpenRouter later only if you want to compare models.</div>
+
+<h2>📚 Sources</h2>
+<ul>
+<li><a href="https://benchlm.ai/blog/posts/api-credits-explained">BenchLM: API credits explained</a> · <a href="https://swapbiswas.com/blog/openai-api-key/">The $5 minimum</a> · <a href="https://virtualcardx.com/en/openai-api-usage-tiers-payment-virtual-card-guide/">OpenAI tiers and payments</a> · <a href="https://www.solvimon.com/pricing-guides/how-openai-bills">How OpenAI bills</a></li>
+<li><a href="https://imisofts.com/blog/openrouter-pricing/">OpenRouter: 5.5% on credits, no token markup</a> · <a href="https://startupcredits.fyi/blog/openrouter-pricing/">OpenRouter pricing (Dec 2026)</a> · <a href="https://www.maximem.ai/blog/openrouter-pricing-2026">OpenRouter vs going direct</a></li>
+<li><a href="https://openrouter.ai/openai/gpt-6-luna">OpenRouter: openai/gpt-6-luna</a></li>
+<li>Freefall v0.3.0: <code>model_picks.json</code>, <code>decide/__init__.py</code> (safety checker options), <code>BrainLaunch.swift</code> (defaults)</li>
+</ul>
+</main><footer>Fees and prices from third-party trackers and provider pages, checked on 21 Dec 2026. Confirm on OpenAI's and OpenRouter's billing pages before you buy. · <a href="https://github.com/rifaterdemsahin/skydive-reverse">Source</a></footer></body></html>

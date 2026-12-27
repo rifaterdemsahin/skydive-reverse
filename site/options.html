@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your options: Freefall, alternatives, OpenAI credits, Skydive · Skydive Reverse</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><nav><a class="brand" href="/">🪂 Skydive Reverse</a>
+<a href="/">🏠 Home</a>
+<a href="/freefall.html">🚀 Freefall setup</a>
+<a href="/voice.html">🎙️ Voice</a>
+<a href="/shortcuts.html">⌨️ Shortcuts</a>
+<a href="/permissions.html">🔐 Permissions</a>
+<a href="/errors.html">🧯 Errors</a>
+<a href="/tasks.html">📋 Task log</a>
+<a href="/why.html">❓ Why</a>
+<a href="/refresh.html">📝 Refresh report</a>
+<a href="/analysis.html">🔬 Root cause</a>
+<a href="/fix.html">🩹 Report &amp; fix</a>
+<a href="/options.html" class="on">🧭 Options</a>
+<a href="/tokens.html">🪙 Token cap</a>
+<a href="/cost.html">💸 Cost</a>
+<a href="/luna.html">🟢 Luna vs Gemini</a>
+<a href="/buy.html">🛒 Buying OpenAI</a>
+<a href="/deepinfra.html">🏗️ DeepInfra</a>
+<a href="/install.html" >🛠️ Install guide</a>
+<a href="/pros-cons.html" >⚖️ Pros &amp; cons</a>
+<a href="/compare.html" >🪂 vs Skydive</a>
+<a href="/capabilities.html" >🧰 Capabilities</a>
+<a href="/usecases.html" >💡 Use cases</a>
+</nav></header><main>
+<p class="tag">🧭 21 Dec 2026, 20:00 · update check, Homebrew upgrade, alternatives, Skydive, fixes</p>
+<h1>🧭 Your options: latest Freefall, the best alternative, OpenAI credits and Skydive</h1>
+<p class="lead"><b>Short answers:</b> ✅ you're on the latest Freefall (0.3.0), which isn't in Homebrew. ✅ Homebrew is fully upgraded. ✅ OpenAI API credits work with Freefall, and you're using them now. ❌ <b>Skydive can't use API credits</b>: it needs a ChatGPT <b>Pro</b> plan, from $100 a month. 🩹 I patched Freefall's Chrome bug and built it, and it now needs your permissions before the retry.</p>
+
+<h2>🔄 Is the latest Freefall in use?</h2>
+<table><tr><th>Check</th><th>Result</th></tr>
+<tr><td>Installed app (<code>/Applications/Freefall.app</code>)</td><td>0.3.0</td></tr>
+<tr><td>Latest GitHub release</td><td class="y">v0.3.0 (17 Dec 2026), the latest</td></tr>
+<tr><td>Source code (<code>~/skydive-tools/freefall</code>)</td><td class="y">Up to date with <code>origin/main</code> (6 commits after v0.3.0). None fix the Chrome problem.</td></tr>
+<tr><td><code>freefall update check</code></td><td>"This build has no update key": check the releases page by hand</td></tr>
+<tr><td>Homebrew</td><td>❌ No Freefall cask or formula: <code>brew</code> can't install or upgrade it</td></tr>
+<tr><td>Known issue for the Chrome hold</td><td>None filed. Related open issue: <b>#928</b>, "command failed or denied" hides the reason</td></tr></table>
+
+<h2>🍺 Homebrew upgrade</h2>
+<p>I ran <code>brew update</code> then <code>brew upgrade</code>. <b>28 packages</b> upgraded, <b>0</b> outdated now, including <code>node</code>, <code>ollama</code> 0.40.23 → 0.40.25 (your local models), <code>wispr-flow</code>, <code>awscli</code>, <code>pandoc</code> and <code>tesseract</code>. None of these is Freefall, and none affects the Chrome problem.</p>
+
+<h2>🔑 Can I use OpenAI with API credits?</h2>
+<table><tr><th>Tool</th><th>OpenAI API credits?</th><th>Notes</th></tr>
+<tr><td>🪂 <b>Freefall</b></td><td class="y">✅ Yes, set up now</td><td><code>openai:gpt-6-luna</code> for planning <i>and</i> the safety checker. About $1–2 a month at your usage (see <a href="/buy.html">Buying OpenAI</a>).</td></tr>
+<tr><td>🌤️ Opensky</td><td class="y">✅ Yes (API keys, or your ChatGPT sign-in)</td><td>Signed installers. No MCP server.</td></tr>
+<tr><td>💄 Dive Makeup</td><td class="y">✅ Yes (10+ providers)</td><td>Its license (MITNC-1.0) forbids use with Claude</td></tr>
+<tr><td>🧑‍💻 Denker</td><td>Through your CLI agent</td><td>Runs on Claude Code, Codex or OpenCode</td></tr>
+<tr><td>🪂 <b>OpenAI Skydive</b></td><td class="p">❌ No</td><td>Uses your ChatGPT plan's allowance, not API credits</td></tr></table>
+
+<h2>🪂 Can I use Skydive?</h2>
+<table><tr><th></th><th>OpenAI Skydive</th></tr>
+<tr><td>What it is</td><td>OpenAI's own voice and screen agent, built into the <b>ChatGPT desktop app for Mac</b></td></tr>
+<tr><td>Needs</td><td>macOS 26 or later. Your Mac runs macOS 27.3 ✅</td></tr>
+<tr><td>Plans</td><td class="p"><b>ChatGPT Pro</b> (Pro 100 / 200 / 500) or a Business Premium seat. <b>Not</b> in Plus or Business Standard.</td></tr>
+<tr><td>Usage</td><td>Shares a weekly allowance with ChatGPT Work and Codex: about 5 h/week on Pro 100, 10 h on Pro 200, 25 h on Pro 500. After that, credits at about 50 a minute.</td></tr>
+<tr><td>API credits</td><td class="p">❌ Not usable: there's no Skydive API</td></tr>
+<tr><td>Bring your own model</td><td class="p">❌ ChatGPT only: no Claude, DeepSeek or local models</td></tr></table>
+<p><b>So:</b> Skydive is the most polished option, but it costs at least <b>$100 a month</b> against about <b>$1–2 a month</b> for Freefall with API credits. It also can't plug into Claude Code. Choose it only if you already pay for ChatGPT Pro and want the least setup. (These figures come from third-party write-ups; OpenAI's help center is the authority.)</p>
+
+<h2>🏆 What's the best alternative?</h2>
+<table><tr><th>If you want…</th><th>Pick</th><th>Why</th></tr>
+<tr><td>To use <b>Claude Code</b> and OpenAI API credits (your setup)</td><td class="y">🪂 <b>Freefall</b> (keep it)</td><td>The only one with a built-in MCP server for Claude Code, plus a benchmarked model (gpt-6-luna: 87% success, 100% safe) and a strong safety gate</td></tr>
+<tr><td>The easiest install, signed apps, Windows too</td><td>🌤️ Opensky</td><td>Smoothest onboarding, OpenAI keys or ChatGPT sign-in, but no MCP</td></tr>
+<tr><td>To give an agent you already use a computer</td><td>🖥️ Cua</td><td>Pairs with Claude Code or Codex. MIT core.</td></tr>
+<tr><td>Full open-source desktop agent research</td><td>🧪 Agent S (Simular)</td><td>Apache-2.0, macOS 14+ on Apple silicon</td></tr>
+<tr><td>Browser-only tasks</td><td>🌐 Browser Use</td><td>Drives Chrome directly through DevTools, so no screen-reading problems</td></tr>
+<tr><td>No setup at all, money no object</td><td>🪂 OpenAI Skydive</td><td>Most polished, ChatGPT Pro only</td></tr></table>
+<p><b>Recommendation:</b> stay with <b>Freefall</b>. Its problems so far were fixable: the model, the token cap, and now the Chrome bug. Its MCP link to Claude Code is something no alternative matches. Full table: <a href="/compare.html">vs Skydive</a>.</p>
+
+<h2>🩹 All the fixes I could do</h2>
+<table><tr><th>#</th><th>Fix</th><th>Status</th></tr>
+<tr><td>1</td><td>Model: DeepSeek → <b>gpt-6-luna</b> (OpenAI key in the Keychain)</td><td class="y">✅ Done</td></tr>
+<tr><td>2</td><td>Token cap 600 → <b>2,000</b> (<code>~/.config/freefall/config.toml</code>)</td><td class="y">✅ Done</td></tr>
+<tr><td>3</td><td>Homebrew: 28 packages upgraded</td><td class="y">✅ Done</td></tr>
+<tr><td>4</td><td><b>Chrome patch</b>: skip search results macOS calls invalid (<code>-25202</code>), on branch <code>local/chrome-invalid-search-result</code></td><td class="y">✅ Patched, new test added, <b>all 310 app tests pass</b></td></tr>
+<tr><td>5</td><td>Built the patched app (<code>make app</code>, Freefall's local signing identity)</td><td class="y">✅ <code>~/skydive-tools/freefall/app/build/Freefall.app</code>. The official app in /Applications is untouched.</td></tr>
+<tr><td>6</td><td>Switched to the patched app</td><td class="y">✅ Running, brain up: <code>provider=openai:gpt-6-luna decider=openai:gpt-6-luna</code></td></tr>
+<tr><td>7</td><td>Permissions for the patched app</td><td class="p">👤 <b>Your turn</b>: Screen Recording and Accessibility (new signature)</td></tr>
+<tr><td>7b</td><td>Drive mode switched on (stops the "opens behind your windows" loops)</td><td class="y">✅ Done</td></tr>
+<tr><td>8</td><td>Retry "refresh this page" and the Excalidraw triangle</td><td class="p">⏳ After step 7</td></tr></table>
+
+<h2>👤 What you need to do now</h2>
+<div class="callout">⚠️ <b>There are now two apps called "Freefall".</b> The official one in <code>/Applications</code> already has its permissions. The <b>patched</b> one in <code>~/skydive-tools/freefall/app/build</code> needs its <i>own</i> entries. In each list, use <b>+</b> and pick it from the Finder window. Don't just switch on the existing "Freefall": that one is the official app. Opening Freefall from the Dock, Launchpad or at login starts the <b>official</b> app. Start the patched one with <code>open ~/skydive-tools/freefall/app/build/Freefall.app</code>.</div>
+<p>📌 I also switched Freefall to <b>Drive mode</b> (<code>defaults write ai.freefall.app mode drive</code>; you had already given Drive consent). In Background mode, apps kept opening behind your windows, which caused the repeated <code>open "Safari"</code> loops. Drive mode uses your real mouse and keyboard while a task runs. Press <b>Esc twice</b> to stop.</p>
+<ol class="steps">
+<li><h3>🖥️ Screen Recording</h3><p>System Settings › Privacy &amp; Security › <b>Screen &amp; System Audio Recording</b> → turn on <b>Freefall</b>, the one in <code>skydive-tools/freefall/app/build</code>. If it isn't listed, click <b>+</b> and pick it from the Finder window I opened.</p></li>
+<li><h3>♿ Accessibility</h3><p>Same place, <b>Accessibility</b> → turn on that Freefall.</p></li>
+<li><h3>🔑 Keychain prompt</h3><p>If macOS asks whether <b>Freefall may use "ai.freefall.app"</b> from your keychain, click <b>Always Allow</b>. That's your OpenAI key, read by the new build.</p></li>
+<li><h3>🔁 Quit and reopen the patched Freefall</h3><p>Then, with a page in Chrome in front: <i>"refresh this page"</i>. Next, in Drive mode: <i>"open the link excalidraw dot com and draw a triangle"</i>.</p></li>
+</ol>
+<details><summary>↩️ How to undo the patch</summary>
+<pre><code>osascript -e 'tell application id "ai.freefall.app" to quit'
+open /Applications/Freefall.app                     # the official 0.3.0 again
+cd ~/skydive-tools/freefall && git checkout main    # source back to upstream</code></pre></details>
+
+<h2>📚 Sources</h2>
+<ul>
+<li><code>gh release list -R walidboulanouar/freefall</code>, <code>git log HEAD..origin/main</code>, <code>brew search freefall</code>, <code>brew outdated</code> (21 Dec 2026)</li>
+<li>Skydive: <a href="https://www.honeyhive.ai/learn/openai-skydive">HoneyHive</a> · <a href="https://www.datacamp.com/blog/openai-skydive">DataCamp</a> · <a href="https://dev.to/axrisi/openai-skydive-on-macos-26x-speed-27hwk-quotas-and-terra-red-team-numbers-5fj4">DEV Community</a> · <a href="https://forgeeks.me/openai-skydive-macos-setup-architecture-guide/">for(geeks)</a></li>
+<li>Alternatives: <a href="https://www.simular.ai/alternatives/computer-use-agents">Simular</a> · <a href="https://www.turingpost.com/p/computer-use-ai-agents">Turing Post</a> · <a href="https://kxdevelopers.com/blogs/best-open-source-browser-computer-use-agents-2026">KX Developers</a> · this site's <a href="/compare.html">comparison</a></li>
+</ul>
+</main><footer>21 Dec 2026. · <a href="https://github.com/rifaterdemsahin/skydive-reverse">Source</a></footer></body></html>

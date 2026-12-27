@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Root cause: Chrome holds the screen · Skydive Reverse</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><nav><a class="brand" href="/">🪂 Skydive Reverse</a>
+<a href="/">🏠 Home</a>
+<a href="/freefall.html">🚀 Freefall setup</a>
+<a href="/voice.html">🎙️ Voice</a>
+<a href="/shortcuts.html">⌨️ Shortcuts</a>
+<a href="/permissions.html">🔐 Permissions</a>
+<a href="/errors.html">🧯 Errors</a>
+<a href="/tasks.html">📋 Task log</a>
+<a href="/why.html">❓ Why</a>
+<a href="/refresh.html">📝 Refresh report</a>
+<a href="/analysis.html" class="on">🔬 Root cause</a>
+<a href="/fix.html">🩹 Report &amp; fix</a>
+<a href="/options.html">🧭 Options</a>
+<a href="/tokens.html">🪙 Token cap</a>
+<a href="/cost.html">💸 Cost</a>
+<a href="/luna.html">🟢 Luna vs Gemini</a>
+<a href="/buy.html">🛒 Buying OpenAI</a>
+<a href="/deepinfra.html">🏗️ DeepInfra</a>
+<a href="/install.html" >🛠️ Install guide</a>
+<a href="/pros-cons.html" >⚖️ Pros &amp; cons</a>
+<a href="/compare.html" >🪂 vs Skydive</a>
+<a href="/capabilities.html" >🧰 Capabilities</a>
+<a href="/usecases.html" >💡 Use cases</a>
+</nav></header><main>
+<p class="tag">🔬 Analysis #2 · 21 Dec 2026, 19:24 · follows the <a href="/refresh.html">Refresh report</a></p>
+<h1>🔬 Root cause: Chrome reports a broken "text field", so Freefall holds the screen</h1>
+<p class="lead">The second "refresh this page" failed exactly like the first. This time I tested Chrome directly with the same macOS Accessibility calls Freefall makes. <b>Chrome returns one "text field" on a page that has none, and that element is invalid.</b> Freefall can't confirm it isn't a password box, so it holds every screenshot. <b>Safari passes the same check.</b></p>
+
+<h2>🧾 Both attempts</h2>
+<table><tr><th>Time</th><th>Request</th><th>Duration</th><th>Freefall's note</th></tr>
+<tr><td>19:20:55</td><td>"refresh this page"</td><td class="p">0.0 s</td><td><code>frame held: the focused field in a web page could not be checked</code></td></tr>
+<tr><td>19:23:59</td><td>"Refresh this page."</td><td class="p">0.0 s</td><td><code>frame held: the focused field in a web page could not be checked</code></td></tr></table>
+<p>The page in front was <code>http://localhost:8777/refresh.html</code> in Chrome, a static page with <b>no text fields and no password fields</b>. The brain was healthy (<code>provider=openai:gpt-6-luna</code>, no errors).</p>
+
+<h2>🔁 How Freefall decides to hold a frame</h2>
+<p>From <code>app/Sources/FreefallClient/SecureFieldMask.swift</code>:</p>
+<ol>
+<li>Ask the front app: <i>which element is selected?</i> If it's a password field, black it out.</li>
+<li>If the answer is <b>the whole web page</b> (<code>AXWebArea</code>), ask the page for its own selected element, then for the text cursor.</li>
+<li>If neither answers, <b>scan the page</b> (<code>checkPage</code>): find every text field (<code>AXUIElementsForSearchPredicate</code>, key <code>AXTextFieldSearchKey</code>) and read each one's role and subrole.</li>
+<li>Result: <b>clean</b> → send the frame. <b>found</b> a password field, or <b>failed</b> to read one → <b>hold</b> (<code>webFieldUnknown</code>). The check is redone every 0.5 s and trusted for 1 s.</li>
+</ol>
+
+<h2>🧪 What I measured</h2>
+<p>A small Swift probe, run with Accessibility access, made the same calls against both browsers showing the same page:</p>
+<table><tr><th>Step</th><th>🌐 Chrome</th><th>🧭 Safari</th></tr>
+<tr><td>1. Selected element</td><td><code>AXWebArea</code> (the page)</td><td><code>AXWebArea</code> (the page)</td></tr>
+<tr><td>2. Page's own selection / text cursor</td><td>no value (<code>-25212</code>)</td><td>no value (<code>-25212</code>)</td></tr>
+<tr><td>3. Text-field search</td><td class="p"><b>1 result</b>, on a page with no fields</td><td class="y"><b>0 results</b></td></tr>
+<tr><td>3b. Read that result's role</td><td class="p"><b>error <code>-25202</code></b> (<code>kAXErrorInvalidUIElement</code>: "invalid element")</td><td>-</td></tr>
+<tr><td><b>4. Freefall's verdict</b></td><td class="p"><b>failed → hold, every time</b></td><td class="y"><b>clean → frame sent</b></td></tr></table>
+<pre><code># Chrome
+focused role Optional(AXWebArea)
+timeout 0.1s search err 0 … result: Optional(1)
+field role err -25202 nil  subrole err -25202 nil      ← invalid element
+
+# Safari, same page
+safari focused role Optional(AXWebArea)
+timeout 0.1s search err 0 … result: Optional(0)      ← nothing to check: clean</code></pre>
+<p>Longer timeouts (0.5 s, 2 s) made no difference, so this isn't slowness. Chrome's search hands back a <b>ghost element</b> (likely an internal or hidden input) that can't be read. Freefall's rule is <i>"nil: a read failed"</i> → <code>.failed</code> → hold. That's the safe choice, and it blocks every frame.</p>
+
+<h2>🙅 Why "click into the page" didn't help</h2>
+<p>Clicking the page body leaves the selection on the page itself (<code>AXWebArea</code>), so Freefall still scans, still hits the ghost element, and still holds. Clicking into a <i>real</i> text field on a page would change step 1, but this page has none, and many pages won't either.</p>
+
+<h2>🛠️ Fixes, best first</h2>
+<ol class="steps">
+<li><h3>🧭 Use Safari for web tasks (works now)</h3><p>The same page passes in Safari. Freefall also recognizes Safari's address bar by its identifier, which helps once Safari is in front (Drive mode). Open the page in Safari and say "refresh this page".</p></li>
+<li><h3>⌨️ Do one-key actions yourself</h3><p><b>⌘R</b> refreshes instantly. Save Freefall for multi-step jobs.</p></li>
+<li><h3>🔒 Private mode on another app</h3><p>Settings › Privacy › <b>Private mode</b> shares one app you pick. Pick the app you want help with, not Chrome. Freefall then checks only that app's fields.</p></li>
+<li><h3>🔄 Retry Chrome after a restart or update</h3><p>A ghost element like this can come from a Chrome extension or a stale page tree. Quit Chrome fully (⌘Q), reopen it, and try again. Also try with extensions off (a Guest window). If it still fails, update Chrome.</p></li>
+<li><h3>🐛 Report it upstream</h3><p>This is worth an issue on Freefall's GitHub: <i>"Chrome's AXTextFieldSearchKey returns an invalid element (−25202) on a page without fields, so <code>checkPage</code> fails and every frame is held."</i> A possible fix there is to skip invalid elements instead of failing the whole check.</p></li>
+</ol>
+<div class="callout">🚫 Don't turn the password protection off to get around this. It's what keeps logins and bank details out of screenshots sent to OpenAI.</div>
+
+<h2>🔁 Re-run the probe yourself</h2>
+<pre><code># the probe scripts are in this repo (needs Accessibility for the terminal running it)
+swift tools/axprobe_chrome.swift   # Chrome
+swift tools/axprobe_safari.swift   # Safari
+#   look for: "search … result: Optional(N)" and any "role err -25202"</code></pre>
+
+<h2>📚 Evidence</h2>
+<ul>
+<li><code>~/Library/Application Support/Freefall/history.json</code>: entries at 19:20:55 and 19:23:59</li>
+<li>Chrome's active tab via AppleScript: <code>http://localhost:8777/refresh.html</code></li>
+<li>Swift Accessibility probe output above (Chrome and Safari, same page, 21 Dec 2026)</li>
+<li>Freefall source: <code>SecureFieldMask.swift</code> (<code>verdict</code>, <code>pageHold</code>, <code>checkPage</code>, <code>searchTextFields</code>; <code>pageTTL = 1.0</code>, <code>pageRefresh = 0.5</code>, <code>messagingTimeout = 0.08</code>)</li>
+</ul>
+</main><footer>Analysis on 21 Dec 2026, Freefall v0.3.0, Google Chrome and Safari on macOS 27.3. · <a href="https://github.com/rifaterdemsahin/skydive-reverse">Source</a></footer></body></html>

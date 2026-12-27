@@ -1,0 +1,100 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The token cap · Skydive Reverse</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><nav><a class="brand" href="/">🪂 Skydive Reverse</a>
+<a href="/">🏠 Home</a>
+<a href="/freefall.html">🚀 Freefall setup</a>
+<a href="/voice.html">🎙️ Voice</a>
+<a href="/shortcuts.html">⌨️ Shortcuts</a>
+<a href="/permissions.html">🔐 Permissions</a>
+<a href="/errors.html">🧯 Errors</a>
+<a href="/tasks.html">📋 Task log</a>
+<a href="/why.html">❓ Why</a>
+<a href="/refresh.html">📝 Refresh report</a>
+<a href="/analysis.html">🔬 Root cause</a>
+<a href="/fix.html">🩹 Report &amp; fix</a>
+<a href="/options.html">🧭 Options</a>
+<a href="/tokens.html" class="on">🪙 Token cap</a>
+<a href="/cost.html">💸 Cost</a>
+<a href="/luna.html">🟢 Luna vs Gemini</a>
+<a href="/buy.html">🛒 Buying OpenAI</a>
+<a href="/deepinfra.html">🏗️ DeepInfra</a>
+<a href="/install.html" >🛠️ Install guide</a>
+<a href="/pros-cons.html" >⚖️ Pros &amp; cons</a>
+<a href="/compare.html" >🪂 vs Skydive</a>
+<a href="/capabilities.html" >🧰 Capabilities</a>
+<a href="/usecases.html" >💡 Use cases</a>
+</nav></header><main>
+<p class="tag">🪙 21 Dec 2026 · Freefall v0.3.0 · openai:gpt-6-luna · cap raised 600 → 2,000</p>
+<h1>🪙 The token cap: what it is, why the triangle failed, and what each size can do</h1>
+<p class="lead">Each time Freefall asks the model for its next steps, it sets a <b>maximum reply length</b>, the <code>max_tokens</code> cap. It defaults to <b>600 tokens</b>. "Go to Excalidraw and draw a triangle" ran out of room, with <code>response.incomplete: max_output_tokens</code>. I raised the cap to <b>2,000</b> and the same request planned the whole triangle.</p>
+
+<h2>🔤 What's a token?</h2>
+<p>A token is a chunk of text, roughly <b>¾ of a word</b> or about 4 characters. Freefall's commands are short, but not free:</p>
+<table><tr><th>Command line</th><th>≈ tokens</th></tr>
+<tr><td><code>press cmd+l</code></td><td>≈ 5</td></tr>
+<tr><td><code>type "https://excalidraw.com"</code></td><td>≈ 10</td></tr>
+<tr><td><code>drag 480 500 640 280</code></td><td>≈ 10</td></tr>
+<tr><td><code>move 512 304</code> (one point of a freehand stroke)</td><td>≈ 6</td></tr>
+<tr><td><code>done "Opened Excalidraw and drew a triangle."</code></td><td>≈ 12</td></tr>
+<tr><td><code>answer "…"</code>: a full written answer card (up to 4,000 characters)</td><td>up to ≈ 1,000</td></tr></table>
+
+<h2>🧠 Why 600 ran out: the hidden thinking</h2>
+<p>gpt-6-luna <b>thinks before it writes</b>, and those reasoning tokens count against the same cap. Freefall sends <code>max_output_tokens</code> to OpenAI, but no reasoning level, so Luna thinks at its default level. Easy steps use little thinking. A drawing on a canvas it hasn't seen yet uses a lot. So:</p>
+<pre><code>cap (600) = hidden thinking  +  the command lines you see
+            ↑ grows with hard turns  ↑ the part Freefall can run</code></pre>
+<p>On the drawing turn, thinking used up most of the 600, and the reply was cut off before its commands. OpenAI returned <code>incomplete</code>, and Freefall stopped the task.</p>
+
+<h2>🧾 What happened, step by step</h2>
+<table><tr><th>Attempt</th><th>Cap</th><th>What the model did</th><th>Result</th></tr>
+<tr><td>🎙️ Live, 19:28: "go to the <i>Excalibur's</i> website and draw a triangle"</td><td>600</td><td><code>open "Safari"</code> ×8. Safari opened behind other windows (Background mode), and Whisper heard "Excalibur" for "Excalidraw", so it had no address</td><td class="p">❌ <code>max_output_tokens</code> after 15 s</td></tr>
+<tr><td>🧪 Dry-run: "Open the link https://excalidraw.com and draw a triangle."</td><td>600</td><td>Opened Chrome, typed the URL, Return… then the drawing turn was cut off</td><td class="p">❌ <code>max_output_tokens</code> on turn 3</td></tr>
+<tr><td>🧪 Same dry-run</td><td class="y"><b>2,000</b></td><td><code>press cmd+l</code> → <code>type "https://excalidraw.com"</code> → <code>press return</code> → <code>wait 7000</code> → <code>press p</code> → <code>drag 480 500 640 280</code> → <code>drag 640 280 800 500</code> → <code>drag 800 500 480 500</code> → <code>done</code></td><td class="y">✅ Whole triangle planned in <b>2 turns</b></td></tr></table>
+<p>(Dry-run means nothing was clicked, so the model planned against the screen it could see. Run it for real to see the triangle.)</p>
+
+<h2>📊 Capability by token cap</h2>
+<p>What fits in <b>one turn</b> with gpt-6-luna. These are estimates: thinking varies from turn to turn, so leave headroom.</p>
+<table><tr><th>Cap</th><th>Room after thinking*</th><th>✅ Reliably does</th><th>⚠️ Struggles with</th><th>Max cost per turn</th></tr>
+<tr><td><b>300</b></td><td>≈ 50–200</td><td>One click, one key, a short <code>say</code>, <code>done</code></td><td>Anything multi-step. Often cut off.</td><td>$0.00015</td></tr>
+<tr><td><b>600</b> <i>(Freefall default)</i></td><td>≈ 150–450</td><td>Open an app or link, click, type one line, Return. A short answer. A <code>label</code> on screen (your "HELLO" worked in 1 turn).</td><td class="p">Drawings, long answers, hard first looks at a new page. <b>The triangle failed here.</b></td><td>$0.0003</td></tr>
+<tr><td><b>1,000</b></td><td>≈ 400–800</td><td>6–10 commands per turn. Simple shapes from straight drags (triangle, square). Form filling.</td><td>Freehand curves, long written answers</td><td>$0.0005</td></tr>
+<tr><td><b>2,000</b> <i>(now set)</i></td><td>≈ 1,200–1,800</td><td>Freefall's per-turn drawing maximum: <b>6 strokes</b>, freehand up to <b>40 points each</b>. A full answer card. Typing a paragraph.</td><td>Very detailed drawings (finish over several turns)</td><td>$0.001</td></tr>
+<tr><td><b>4,000</b></td><td>≈ 3,000+</td><td>Everything above, plus the longest answer (4,000 characters) and long text to type (up to 2,000 characters), with lots of thinking room</td><td>Nothing Freefall allows in one turn needs more</td><td>$0.002</td></tr></table>
+<p><i>* Rough split: easy turns think ≈ 100–200 tokens, a drawing or new screen ≈ 300–800. Freefall doesn't log real token counts.</i></p>
+<div class="callout info">💡 <b>A bigger cap doesn't cost more by itself.</b> You pay for the tokens actually used, not the cap. 2,000 only costs more on turns that need it, and those turns used to fail. At $0.50 per million output tokens, even a full 2,000-token turn is a tenth of a cent.</div>
+
+<h2>🧱 Freefall's own per-turn limits (whatever the cap)</h2>
+<table><tr><th>Limit</th><th>Value</th><th>From</th></tr>
+<tr><td>Strokes drawn per turn</td><td>6</td><td><code>commands.MAX_STROKES_PER_TURN</code></td></tr>
+<tr><td>Points in one freehand stroke</td><td>40</td><td><code>commands.MAX_STROKE_POINTS</code></td></tr>
+<tr><td>Characters in one <code>type</code></td><td>2,000</td><td><code>commands.MAX_TYPE_CHARS</code></td></tr>
+<tr><td>Characters in an answer card</td><td>4,000</td><td><code>draw.MAX_ANSWER</code></td></tr>
+<tr><td>Label / text on screen</td><td>120</td><td><code>draw.MAX_LABEL</code>, <code>MAX_TEXT</code></td></tr>
+<tr><td>Longest <code>wait</code></td><td>10 s</td><td><code>commands.MAX_WAIT_MS</code></td></tr>
+<tr><td>Turns per task</td><td>6 Background · 10 Drive</td><td><code>config.DEFAULT_MAX_TURNS</code>, <code>DRIVE_MAX_TURNS</code></td></tr></table>
+<p>So a cap around <b>2,000</b> covers the biggest single turn Freefall allows. Above about 4,000 nothing more fits.</p>
+
+<h2>🛠️ How I changed it</h2>
+<pre><code># ~/.config/freefall/config.toml   (didn't exist before; the app's brain reads it at start)
+# Raised from the default 600: drawing turns ran out with
+# "response.incomplete: max_output_tokens" on openai:gpt-6-luna.
+max_tokens = 2000</code></pre>
+<p>Then I quit and reopened Freefall. The brain came back up: <code>brain listening … (provider=openai:gpt-6-luna decider=openai:gpt-6-luna)</code>. To undo, delete the file and restart Freefall. To test a size without changing anything:</p>
+<pre><code>printf 'max_tokens = 1000\n' &gt; /tmp/ff.toml
+freefall run --config /tmp/ff.toml --dry-run --provider openai:gpt-6-luna \
+  --text "Open the link https://excalidraw.com and draw a triangle."</code></pre>
+
+<h2>✅ Make "draw a triangle" work for real</h2>
+<ol class="steps">
+<li><h3>🗣️ Say the real name and address</h3><p>Whisper heard "Excalibur's website". Say <i>"open the link excalidraw dot com and draw a triangle"</i>. You're already on Whisper Turbo, and brand names like this still get misheard, so saying the full address is the reliable fix.</p></li>
+<li><h3>🚗 Use Drive mode</h3><p>In Background mode the browser opened behind your windows, so Luna kept reopening Safari (8 times). A canvas drawing needs the page in front. Drive mode does that, and gives 10 turns.</p></li>
+<li><h3>🧭 Prefer Safari</h3><p>Chrome currently trips Freefall's password check and holds the screen (see <a href="/analysis.html">Root cause</a>). Safari passes it.</p></li>
+<li><h3>🗣️ One request at a time</h3><p>The log also shows <code>push to talk: Speech recognized. Task did not start. ValueError: busy, stop the active task first</code>. A second spoken request while one is running is dropped. Wait for it to finish, or press <b>Esc twice</b> to stop it.</p></li>
+</ol>
+
+<h2>📚 Sources</h2>
+<ul>
+<li>Freefall history (19:28:30) and <code>brain.log</code>; dry-runs at cap 600 and 2,000 on 21 Dec 2026</li>
+<li>Freefall source: <code>config.py</code> (<code>max_tokens: int = 600</code>, config lookup order), <code>providers/openai_responses.py</code> (<code>max_output_tokens</code>, no reasoning setting), <code>commands.py</code> and <code>draw.py</code> (limits), <code>brain/prompt.py</code> (<code>DRAW_IN_APP</code>)</li>
+<li>Token sizes are estimates (≈ 4 characters per token), and gpt-6-luna output is $0.50 per million tokens</li>
+</ul>
+</main><footer>21 Dec 2026, Freefall v0.3.0 with openai:gpt-6-luna. · <a href="https://github.com/rifaterdemsahin/skydive-reverse">Source</a></footer></body></html>

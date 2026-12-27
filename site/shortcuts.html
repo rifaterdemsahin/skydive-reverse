@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shortcuts · Skydive Reverse</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><nav><a class="brand" href="/">🪂 Skydive Reverse</a>
+<a href="/">🏠 Home</a>
+<a href="/freefall.html">🚀 Freefall setup</a>
+<a href="/voice.html">🎙️ Voice</a>
+<a href="/shortcuts.html" class="on">⌨️ Shortcuts</a>
+<a href="/permissions.html">🔐 Permissions</a>
+<a href="/errors.html">🧯 Errors</a>
+<a href="/tasks.html">📋 Task log</a>
+<a href="/why.html">❓ Why</a>
+<a href="/refresh.html">📝 Refresh report</a>
+<a href="/analysis.html">🔬 Root cause</a>
+<a href="/fix.html">🩹 Report &amp; fix</a>
+<a href="/options.html">🧭 Options</a>
+<a href="/tokens.html">🪙 Token cap</a>
+<a href="/cost.html">💸 Cost</a>
+<a href="/luna.html">🟢 Luna vs Gemini</a>
+<a href="/buy.html">🛒 Buying OpenAI</a>
+<a href="/deepinfra.html">🏗️ DeepInfra</a>
+<a href="/install.html">🛠️ Install guide</a>
+<a href="/pros-cons.html">⚖️ Pros &amp; cons</a>
+<a href="/compare.html">🪂 vs Skydive</a>
+<a href="/capabilities.html">🧰 Capabilities</a>
+<a href="/usecases.html">💡 Use cases</a>
+</nav></header><main>
+<p class="tag">⌨️ Quick reference · Wispr Flow, Skydive &amp; Freefall</p>
+<h1>⌨️ Voice &amp; AI trigger shortcuts</h1>
+<p class="lead">All three voice/computer-use tools live side by side on this Mac. Each one has its own non-overlapping trigger so they never fight each other.</p>
+
+<h2>🗺️ At a glance</h2>
+<table>
+<tr><th>App</th><th>Trigger shortcut</th><th>What it does</th><th>App location</th></tr>
+<tr>
+  <td><b>🗣️ Wispr Flow</b></td>
+  <td><b>Fn ×2</b> (double Function key)</td>
+  <td>Voice dictation into the active text field</td>
+  <td><code>/Applications/Wispr Flow.app</code></td>
+</tr>
+<tr>
+  <td><b>🪂 Skydive</b></td>
+  <td><b>⌃Space</b> (Control + Space)</td>
+  <td>OpenAI Skydive voice &amp; screen computer-use agent</td>
+  <td><code>~/.codex/skydive/Skydive.app</code></td>
+</tr>
+<tr>
+  <td><b>🪂 Freefall</b> (talk)</td>
+  <td><b>⌃⇧Space</b> (Control + Shift + Space)</td>
+  <td>Hold to talk — sends spoken request to Freefall (changed from default <code>⌃Space</code>)</td>
+  <td><code>~/skydive-tools/freefall/app/build/Freefall.app</code></td>
+</tr>
+<tr>
+  <td><b>🪂 Freefall</b> (box)</td>
+  <td><b>⇧⌘Space</b> (Shift + Command + Space)</td>
+  <td>Open Freefall's command box from any app (default, unchanged)</td>
+  <td><code>~/skydive-tools/freefall/app/build/Freefall.app</code></td>
+</tr>
+<tr>
+  <td><b>🪂 Freefall</b> (stop)</td>
+  <td><b>Esc ×2</b> (double Escape)</td>
+  <td>Emergency stop — always active, cannot be turned off</td>
+  <td>Global</td>
+</tr>
+</table>
+
+<div class="callout info">💡 <b>Memory aid:</b> <b>Double Fn</b> = Wispr Flow dictation · <b>⌃Space</b> = Skydive · <b>⌃⇧Space</b> = Freefall (just add <b>Shift</b>).</div>
+
+<h2>📍 Where Freefall is on this Mac</h2>
+<div class="grid">
+<div class="card"><h3>🚀 Running app</h3><p><code>/Users/rifaterdemsahin/skydive-tools/freefall/app/build/Freefall.app</code></p><p>Built from source; this is the copy that launches and listens for <b>⌃⇧Space</b>.</p></div>
+<div class="card"><h3>📦 Applications copy</h3><p><code>/Applications/Freefall.app</code></p><p>Installer copy on disk (make sure you're opening the one you granted permissions to).</p></div>
+<div class="card"><h3>🐍 CLI &amp; MCP server</h3><p><code>/Users/rifaterdemsahin/skydive-tools/freefall/.venv/bin/freefall</code></p><p>Run <code>freefall doctor</code> to check permissions and <code>Talk shortcut ok</code>.</p></div>
+<div class="card"><h3>⚙️ Shortcut config</h3><p><code>defaults</code> domain <code>ai.freefall.app</code>, key <code>companion</code></p><p>Stored as raw JSON bytes (not a plain string).</p></div>
+</div>
+
+<h2>🔁 How to change or revert Freefall's shortcut</h2>
+<ol class="steps">
+<li><h3>🖥️ In the Freefall app</h3><p>Click the Freefall menu-bar icon → <b>Settings → Shortcuts</b> → click <i>Push to talk (hold)</i> and press the new shortcut (or click <i>Restore ⌃Space</i>).</p></li>
+<li><h3>⌨️ From the terminal</h3>
+<pre><code># Set Freefall Push-to-Talk to ⌃⇧Space (Control + Shift + Space)
+python3 -c '
+import json, subprocess
+raw = json.dumps({
+    "talk": {"keyCode": 49, "modifiers": ["control", "shift"]},
+    "open": {"keyCode": 49, "modifiers": ["shift", "cmd"]},
+    "memoryEnabled": True,
+}, separators=(",", ":")).encode()
+subprocess.run(["defaults", "write", "ai.freefall.app", "companion", "-data", raw.hex()], check=True)
+'
+# Restart Freefall and verify:
+osascript -e 'tell application id "ai.freefall.app" to quit'
+open /Users/rifaterdemsahin/skydive-tools/freefall/app/build/Freefall.app
+/Users/rifaterdemsahin/skydive-tools/freefall/.venv/bin/freefall doctor</code></pre>
+<p>Expected output includes: <code>Talk shortcut     ok</code>.</p></li>
+</ol>
+
+<h2>✅ Related guides</h2>
+<ul>
+<li><a href="/voice.html">🎙️ Freefall voice setup</a></li>
+<li><a href="/freefall.html">🚀 Freefall step-by-step setup</a></li>
+<li><a href="/compare.html">🪂 Freefall vs Skydive</a></li>
+</ul>
+</main><footer>Shortcuts recorded on this Mac on 21 Dec 2026 (Wispr Flow · Skydive · Freefall v0.3.0). · <a href="https://github.com/rifaterdemsahin/skydive-reverse">Source</a></footer></body></html>

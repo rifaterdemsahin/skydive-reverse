@@ -1,0 +1,88 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Still failing: report and fix · Skydive Reverse</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><nav><a class="brand" href="/">🪂 Skydive Reverse</a>
+<a href="/">🏠 Home</a>
+<a href="/freefall.html">🚀 Freefall setup</a>
+<a href="/voice.html">🎙️ Voice</a>
+<a href="/shortcuts.html">⌨️ Shortcuts</a>
+<a href="/permissions.html">🔐 Permissions</a>
+<a href="/errors.html">🧯 Errors</a>
+<a href="/tasks.html">📋 Task log</a>
+<a href="/why.html">❓ Why</a>
+<a href="/refresh.html">📝 Refresh report</a>
+<a href="/analysis.html">🔬 Root cause</a>
+<a href="/fix.html" class="on">🩹 Report &amp; fix</a>
+<a href="/options.html">🧭 Options</a>
+<a href="/tokens.html">🪙 Token cap</a>
+<a href="/cost.html">💸 Cost</a>
+<a href="/luna.html">🟢 Luna vs Gemini</a>
+<a href="/buy.html">🛒 Buying OpenAI</a>
+<a href="/deepinfra.html">🏗️ DeepInfra</a>
+<a href="/install.html" >🛠️ Install guide</a>
+<a href="/pros-cons.html" >⚖️ Pros &amp; cons</a>
+<a href="/compare.html" >🪂 vs Skydive</a>
+<a href="/capabilities.html" >🧰 Capabilities</a>
+<a href="/usecases.html" >💡 Use cases</a>
+</nav></header><main>
+<p class="tag">🩹 Report #3 · 21 Dec 2026, 19:33 · Chrome 159.0.8154.113 · Freefall v0.3.0 · gpt-6-luna</p>
+<h1>🩹 It still didn't work: why, and the fix</h1>
+<p class="lead"><b>Every web task done in Chrome fails</b>, whatever the model, token cap or wording. Chrome reports a broken "ghost" text field on <b>every page</b>. Freefall's password check can't read it, so it holds every screenshot. <b>Fix now: do web tasks in Safari.</b> Permanent fix: a small patch to Freefall, below, which needs your OK.</p>
+
+<h2>🧾 The latest attempt</h2>
+<table><tr><th>Time</th><th>Request</th><th>Duration</th><th>Freefall's note</th></tr>
+<tr><td>19:32:09</td><td>"Refresh this page so I can see that you are working."</td><td class="p">30 s</td><td><code>Task failed: the app stopped sending the screen: frame held: the focused field in a web page could not be checked</code></td></tr>
+<tr><td>19:28:30</td><td>"…go to the Excalibur's website and draw a triangle."</td><td class="p">15 s</td><td><code>max_output_tokens</code>: fixed since (see <a href="/tokens.html">Token cap</a>)</td></tr>
+<tr><td>19:23:59</td><td>"Refresh this page."</td><td class="p">0 s</td><td>frame held (same)</td></tr>
+<tr><td>19:20:55</td><td>"refresh this page"</td><td class="p">0 s</td><td>frame held (same)</td></tr></table>
+<p>The page in front was in <b>Chrome</b> each time. Part of that is my fault: I kept opening these report pages in Chrome, which put Chrome in front whenever you spoke.</p>
+
+<h2>🔬 New findings</h2>
+<table><tr><th>Test</th><th>Result</th><th>Meaning</th></tr>
+<tr><td>Ghost field on <code>localhost:8777/tokens.html</code></td><td class="p">1 result, role read error <code>-25202</code>, pid <code>-1</code></td><td>The element belongs to no process: it doesn't exist</td></tr>
+<tr><td>Same page after a reload</td><td>Page not readable during the reload, ghost back afterwards</td><td>Not a stale page</td></tr>
+<tr><td>A fresh tab on <code>https://example.com</code></td><td class="p">1 result, error <code>-25202</code>, pid <code>-1</code></td><td><b>It's on every Chrome page</b>, not one site</td></tr>
+<tr><td>Turn off Chrome's <code>AXEnhancedUserInterface</code></td><td>Refused (<code>-25208</code>, not settable)</td><td>Can't be worked around from outside Chrome</td></tr>
+<tr><td>Same page in <b>Safari</b></td><td class="y">0 results: clean, screenshot sent</td><td><b>Safari works</b></td></tr></table>
+<p>Freefall's rule (<code>SecureFieldMask.checkPage</code>): if any text field on the page <i>can't be read</i>, the check fails and the screenshot is held. A ghost field that can never be read makes Chrome fail every time. Freefall is doing the safe thing; Chrome is giving it bad data.</p>
+
+<h2>✅ Fix 1: use Safari for web tasks (works now)</h2>
+<ol class="steps">
+<li><h3>🧭 Put Safari in front</h3><p>This page is open in Safari now. Click its window, so Safari is the app in front.</p></li>
+<li><h3>🗣️ Ask</h3><p>Hold <b>⌃ Control + Space</b>: <i>"refresh this page"</i>. Then: <i>"open the link excalidraw dot com and draw a triangle"</i>.</p></li>
+<li><h3>🚗 Use Drive mode for drawing</h3><p>The canvas has to be in front for drags to land on it, and Drive mode gives 10 turns instead of 6.</p></li>
+<li><h3>🔗 Optional: make Safari your default browser</h3><p>System Settings › Desktop &amp; Dock › <b>Default web browser</b> → Safari. Then "open the link …" lands in Safari. This changes it for every app, so it's your call.</p></li>
+</ol>
+
+<h2>🔧 Fix 2: patch Freefall to skip ghost fields (needs your OK)</h2>
+<p>In <code>app/Sources/FreefallClient/SecureFieldMask.swift</code>, <code>checkPage</code> treats <i>any</i> failed read as "maybe a password". The proposed change treats <b>only</b> an element macOS calls invalid (<code>kAXErrorInvalidUIElement</code>, <code>-25202</code>) as not there, because it isn't on screen and can't hold a password. Every other failure still holds the screen.</p>
+<pre><code>// checkPage: text fields from the page search
+for f in fields {
+    if ax.isInvalid(f) { continue }          // NEW: an element macOS reports as invalid (-25202) is not on the page
+    guard let s = secure(f) else { return .failed }
+    if s { return .found }
+}</code></pre>
+<p><b>What it takes:</b> edit the source in <code>~/skydive-tools/freefall</code>, run its tests, rebuild with <code>make app</code>, and replace <code>/Applications/Freefall.app</code> with your own build. A locally signed build is <b>not</b> the official release, so macOS may ask for Screen Recording and Accessibility again, and you'd need to repeat the patch after each Freefall update. It's better to also <b>report it upstream</b>, so the official app gets the fix.</p>
+<div class="callout">🛡️ This patch touches Freefall's password protection, so I haven't applied it without asking. It narrows the rule only for elements that don't exist. Real fields, password or not, are still checked.</div>
+
+<h2>🐛 Fix 3: report to Chrome and Freefall</h2>
+<ul>
+<li><b>Freefall:</b> <i>"On Chrome 159 (macOS 27.3), <code>AXUIElementsForSearchPredicate</code> with <code>AXTextFieldSearchKey</code> on any page's <code>AXWebArea</code> returns one element whose role read fails with <code>kAXErrorInvalidUIElement</code> (pid −1). <code>checkPage</code> returns <code>.failed</code>, so every frame is held (<code>webFieldUnknown</code>). Suggest skipping invalid elements."</i></li>
+<li><b>Chrome:</b> the same facts, at <code>chrome://settings/help</code> → <i>Report an issue</i>.</li>
+</ul>
+
+<h2>📌 What's fixed so far</h2>
+<table><tr><th>Problem</th><th>Status</th></tr>
+<tr><td>🔑 Model key (OpenRouter 401, then DeepSeek too weak)</td><td class="y">✅ gpt-6-luna with an OpenAI key</td></tr>
+<tr><td>🪙 Drawing reply cut off (<code>max_output_tokens</code>)</td><td class="y">✅ Cap raised to 2,000 in <code>~/.config/freefall/config.toml</code></td></tr>
+<tr><td>🛡️ Return in the address bar asks for OK</td><td>⚠️ Click Allow, or use Drive mode</td></tr>
+<tr><td>🌐 <b>Chrome holds every screenshot</b></td><td class="p">❌ Use Safari now. Patch on request.</td></tr>
+<tr><td>🗣️ "Excalidraw" heard as "Excalibur"</td><td>⚠️ Say the full address</td></tr></table>
+
+<h2>📚 Evidence</h2>
+<ul>
+<li>Freefall <code>history.json</code> and <code>brain.log</code> (19:32:09 entry)</li>
+<li>Accessibility probe (<code>tools/axprobe_chrome.swift</code>, plus a ghost-field variant) run on Chrome and Safari, 21 Dec 2026, 19:33</li>
+<li>Chrome version via AppleScript: 159.0.8154.113</li>
+<li>Freefall source: <code>SecureFieldMask.swift</code> (<code>checkPage</code>, <code>searchTextFields</code>), <code>Makefile</code> (<code>make app</code>: stable local signing)</li>
+</ul>
+</main><footer>Report on 21 Dec 2026. · <a href="https://github.com/rifaterdemsahin/skydive-reverse">Source</a></footer></body></html>

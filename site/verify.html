@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verify Freefall · Skydive Reverse</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><nav><a class="brand" href="/">🪂 Skydive Reverse</a>
+<a href="/">🏠 Home</a>
+<a href="/freefall.html">🚀 Freefall setup</a>
+<a href="/verify.html" class="on">🧪 Verify</a>
+<a href="/voice.html">🎙️ Voice</a>
+<a href="/shortcuts.html">⌨️ Shortcuts</a>
+<a href="/permissions.html">🔐 Permissions</a>
+<a href="/errors.html">🧯 Errors</a>
+<a href="/tasks.html">📋 Task log</a>
+<a href="/why.html">❓ Why</a>
+<a href="/refresh.html">📝 Refresh report</a>
+<a href="/analysis.html">🔬 Root cause</a>
+<a href="/fix.html">🩹 Report &amp; fix</a>
+<a href="/options.html">🧭 Options</a>
+<a href="/tokens.html">🪙 Token cap</a>
+<a href="/cost.html">💸 Cost</a>
+<a href="/luna.html">🟢 Luna vs Gemini</a>
+<a href="/buy.html">🛒 Buying OpenAI</a>
+<a href="/deepinfra.html">🏗️ DeepInfra</a>
+<a href="/install.html">🛠️ Install guide</a>
+<a href="/pros-cons.html">⚖️ Pros &amp; cons</a>
+<a href="/compare.html">🪂 vs Skydive</a>
+<a href="/capabilities.html">🧰 Capabilities</a>
+<a href="/usecases.html">💡 Use cases</a>
+</nav></header><main>
+<p class="tag">🧪 Health check &amp; live verification · Freefall v0.3.0 on macOS</p>
+<h1>🧪 How to check if Freefall is working</h1>
+<p class="lead">Five quick checks to verify that <b>Freefall.app</b>, its Python brain, screen capture, task execution, and <b>Live mode</b> are all healthy on this Mac.</p>
+
+<h2>⚡ Quick checklist</h2>
+<table>
+<tr><th>Check</th><th>What it proves</th><th>Expected result</th></tr>
+<tr><td><b>1. App &amp; brain processes</b></td><td><code>Freefall.app</code> and <code>freefall.cli serve</code> are running</td><td>Both PIDs alive; port <code>8765</code> (or <code>8766</code>) listening</td></tr>
+<tr><td><b>2. <code>freefall doctor</code></b></td><td>macOS permissions, keys, and providers are configured</td><td><code>Freefall.app</code> permissions all <code>ok</code></td></tr>
+<tr><td><b>3. Control socket <code>observe</code></b></td><td>App is streaming live screen frames to the brain</td><td><code>jpeg_len &gt; 0</code>, <code>label: "Listening"</code></td></tr>
+<tr><td><b>4. Safe <code>run_task</code></b></td><td>Planner + overlay execution work end-to-end</td><td><code>state: "done"</code>, <code>outcome: "completed"</code></td></tr>
+<tr><td><b>5. Live mode backend</b></td><td>Realtime WebSocket voice+screen session connects</td><td><code>LIVE_CONNECT_OK</code> on <code>wss://api.openai.com/v1/realtime</code></td></tr>
+</table>
+
+<h2>1. Check processes &amp; WebSocket brain</h2>
+<pre><code>pgrep -fli freefall
+lsof -nP -iTCP:8765-8766 -sTCP:LISTEN
+curl -sS -m 3 -i http://127.0.0.1:8765/ || curl -sS -m 3 -i http://127.0.0.1:8766/</code></pre>
+<p>A healthy brain responds with <code>HTTP/1.1 426 Upgrade Required</code> (<code>Server: Python/3.13 websockets/15.0.1</code>) because it expects a WebSocket client.</p>
+
+<h2>2. Run <code>freefall doctor</code></h2>
+<pre><code>/Users/rifaterdemsahin/skydive-tools/freefall/.venv/bin/freefall doctor</code></pre>
+<div class="callout info">💡 <b>Note on Screen Recording:</b> <code>Freefall.app</code> has its own permissions (<code>Screen Recording ok</code>, <code>Accessibility ok</code>, <code>Microphone ok</code>, <code>Talk shortcut ok</code>). If <code>doctor</code> says <code>Screen Recording MISSING</code> for your terminal app, that only affects running <code>freefall run</code> directly from the terminal — <code>Freefall.app</code> does not need it.</div>
+
+<h2>3. Verify live frames (<code>observe</code>)</h2>
+<p>Query the brain's local Unix control socket (<code>~/.freefall/control-8765.sock</code> or <code>control-8766.sock</code>):</p>
+<pre><code>~/skydive-tools/freefall/.venv/bin/python -c '
+import asyncio, glob, json
+async def main():
+    sock = sorted(glob.glob("/Users/rifaterdemsahin/.freefall/control-*.sock"))[-1]
+    r, w = await asyncio.open_unix_connection(sock, limit=16&lt;&lt;20)
+    w.write(json.dumps({"op": "observe"}).encode() + b"\n")
+    await w.drain()
+    val = json.loads(await r.readline())["value"]
+    val["jpeg_len"] = len(val.pop("jpeg"))
+    print(sock, json.dumps(val, indent=2))
+    w.close()
+asyncio.run(main())
+'</code></pre>
+<p>Expected: <code>"label": "Listening"</code> (or <code>"Paused"</code> when idle), <code>"mode": "drive"</code>, and a non-zero <code>"jpeg_len"</code>.</p>
+
+<h2>4. Run a safe end-to-end task</h2>
+<p>Send a no-click task that only writes to the overlay and completes:</p>
+<pre><code>~/skydive-tools/freefall/.venv/bin/python -c '
+import asyncio, glob, json
+async def call(sock, op, **args):
+    r, w = await asyncio.open_unix_connection(sock, limit=16&lt;&lt;20)
+    w.write(json.dumps({"op": op, **args}).encode() + b"\n")
+    await w.drain()
+    resp = json.loads(await r.readline())
+    w.close()
+    return resp
+
+async def main():
+    sock = sorted(glob.glob("/Users/rifaterdemsahin/.freefall/control-*.sock"))[-1]
+    tid = (await call(sock, "run_task", text="Answer \"Freefall OK\" using the answer command and finish with done. Do not click or open anything."))["value"]["task_id"]
+    for _ in range(30):
+        await asyncio.sleep(1)
+        st = (await call(sock, "task_status", id=tid))["value"]
+        if st.get("outcome") is not None:
+            print(json.dumps(st, indent=2))
+            break
+asyncio.run(main())
+'</code></pre>
+<p>Expected: <code>"state": "done"</code>, <code>"outcome": "completed"</code>, <code>"notes": ["Answered Freefall OK"]</code>.</p>
+
+<h2>5. Verify Live mode (voice + screen realtime)</h2>
+<p>By default, Freefall's Live mode uses <code>gemini-live:gemini-live-1</code>, which fails if <code>GEMINI_API_KEY</code> is not in Keychain. If you use <code>OPENAI_API_KEY</code>, configure both the app and brain config to use OpenAI Realtime:</p>
+<pre><code># 1. Point Freefall.app and ~/.config/freefall/config.toml to OpenAI Realtime
+defaults write ai.freefall.app liveProvider -string "openai-realtime:gpt-realtime-2.1-mini"
+grep -q '^live_provider' ~/.config/freefall/config.toml || echo 'live_provider = "openai-realtime:gpt-realtime-2.1-mini"' &gt;&gt; ~/.config/freefall/config.toml
+
+# 2. Restart Freefall.app
+killall Freefall &amp;&amp; sleep 2 &amp;&amp; open -a /Applications/Freefall.app
+
+# 3. Verify realtime WebSocket connection (reads key in-memory, prints nothing secret)
+~/skydive-tools/freefall/.venv/bin/python -c '
+import asyncio, subprocess
+from freefall.live.openai import OpenAIRealtimeBackend
+async def main():
+    key = subprocess.check_output(["security", "find-generic-password", "-s", "ai.freefall.app", "-a", "OPENAI_API_KEY", "-w"], text=True).strip()
+    b = OpenAIRealtimeBackend(model="gpt-realtime-2.1-mini", api_key=key)
+    await b.connect("You are a test.", [])
+    print("LIVE_CONNECT_OK:", b.name, b.url().split("?")[0])
+    await b.close()
+asyncio.run(main())
+'</code></pre>
+
+<h2>🩹 Common issues &amp; fixes</h2>
+<ul>
+<li><b><code>mode_unavailable</code> on every command:</b> The session was halted (for example with <code>Esc ×2</code>). Quit and reopen <code>Freefall.app</code> (or toggle Live) to clear the stopped state.</li>
+<li><b>Live mode fails to start with missing Gemini key:</b> Set <code>liveProvider</code> to <code>openai-realtime:gpt-realtime-2.1-mini</code> as shown above, or save <code>GEMINI_API_KEY</code> in Freefall Settings → Models → API keys.</li>
+<li><b><code>brain.log</code> shows port <code>8766</code> instead of <code>8765</code>:</b> Port <code>8765</code> was still in <code>TIME_WAIT</code> on restart; Freefall automatically fell back to <code>8766</code>. Connect to whichever <code>control-*.sock</code> is newest.</li>
+</ul>
+
+<h2>✅ Related pages</h2>
+<ul>
+<li><a href="/freefall.html">🚀 Freefall setup, step by step</a></li>
+<li><a href="/shortcuts.html">⌨️ Shortcuts (⌃⇧Space / ⇧⌘Space / Esc ×2)</a></li>
+<li><a href="/errors.html">🧯 Errors &amp; fixes</a></li>
+</ul>
+</main><footer>Verified on this Mac on 27 Dec 2026 (Freefall v0.3.0 · OpenAI Realtime <code>gpt-realtime-2.1-mini</code>). · <a href="https://github.com/rifaterdemsahin/skydive-reverse">Source</a></footer></body></html>

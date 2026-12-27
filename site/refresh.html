@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Report: "refresh this page" stuck · Skydive Reverse</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><nav><a class="brand" href="/">🪂 Skydive Reverse</a>
+<a href="/">🏠 Home</a>
+<a href="/freefall.html">🚀 Freefall setup</a>
+<a href="/voice.html">🎙️ Voice</a>
+<a href="/shortcuts.html">⌨️ Shortcuts</a>
+<a href="/permissions.html">🔐 Permissions</a>
+<a href="/errors.html">🧯 Errors</a>
+<a href="/tasks.html">📋 Task log</a>
+<a href="/why.html">❓ Why</a>
+<a href="/refresh.html" class="on">📝 Refresh report</a>
+<a href="/analysis.html">🔬 Root cause</a>
+<a href="/fix.html">🩹 Report &amp; fix</a>
+<a href="/options.html">🧭 Options</a>
+<a href="/tokens.html">🪙 Token cap</a>
+<a href="/cost.html">💸 Cost</a>
+<a href="/luna.html">🟢 Luna vs Gemini</a>
+<a href="/buy.html">🛒 Buying OpenAI</a>
+<a href="/deepinfra.html">🏗️ DeepInfra</a>
+<a href="/install.html" >🛠️ Install guide</a>
+<a href="/pros-cons.html" >⚖️ Pros &amp; cons</a>
+<a href="/compare.html" >🪂 vs Skydive</a>
+<a href="/capabilities.html" >🧰 Capabilities</a>
+<a href="/usecases.html" >💡 Use cases</a>
+</nav></header><main>
+<p class="tag">📝 Incident report · 21 Dec 2026, 19:20:55 · Background mode · gpt-6-luna</p>
+<h1>📝 Report: "refresh this page" got stuck at "thinking"</h1>
+<p class="lead"><b>Summary:</b> Freefall didn't hang, and the model never saw the request. A <b>password-protection rule</b> held back the screenshot, because a web page was in front and Freefall couldn't confirm that the selected field wasn't a password box. With no screenshot, nothing could be planned, so the task ended after 0.0 seconds with "Nothing was done". The window kept saying "thinking".</p>
+
+<h2>🧾 What happened</h2>
+<table><tr><th>Field</th><th>Value</th></tr>
+<tr><td>🗣️ Request (as Whisper heard it)</td><td>"refresh this page"</td></tr>
+<tr><td>🕖 Started</td><td>19:20:55</td></tr>
+<tr><td>⏱️ Duration</td><td><b>0.0 s</b>: no command ran</td></tr>
+<tr><td>🤖 Model</td><td><code>openai:gpt-6-luna</code> (planner and safety checker), key OK</td></tr>
+<tr><td>🛑 Result</td><td class="p">stopped</td></tr>
+<tr><td>📄 Freefall's note</td><td><code>Nothing was done: the app stopped sending the screen (frame held: the focused field in a web page could not be checked).</code></td></tr></table>
+<p>Source: <code>~/Library/Application Support/Freefall/history.json</code>. The brain log shows no error; the brain was healthy and waiting.</p>
+
+<h2>🔍 Why it happened</h2>
+<ol class="steps">
+<li><h3>🔐 Freefall never sends a password on screen</h3><p>Before each screenshot goes to the model, the Freefall app asks macOS Accessibility <i>which field is selected</i>. If it's a password field, that area is blacked out. Freefall's rule, from <code>SecureFieldMask.swift</code>, is to <b>fail closed</b>: <i>"When it cannot tell … the frame is held: not sent at all."</i></p></li>
+<li><h3>🌐 Web pages are harder to check</h3><p>In a browser, Freefall has to ask the <i>page</i> for its selected element. For Chrome, it first asks Chrome to expose its page structure (<code>AXManualAccessibility</code>). The rule says: <i>"Web pages fail closed: the frame is held … when any read on the way fails, and when neither answers, until a check of that page alone finds no password field in it."</i> That background check is cached for a short time only.</p></li>
+<li><h3>⛔ The check couldn't finish</h3><p>When you spoke, a web page was in front, most likely the Chrome tab with this site that had just been opened. Freefall couldn't read which field was selected, and hadn't finished checking the page, so it held the frame: <code>webFieldUnknown</code>.</p></li>
+<li><h3>🤷 No screenshot, no plan</h3><p>Freefall plans every step from a screenshot. With the frame held, the task was refused before the model was called (<code>server/session.py</code>: <i>"Nothing was done: the app stopped sending the screen"</i>). This is also why gpt-6-luna isn't to blame: it never received the request.</p></li>
+<li><h3>💭 Why it said "thinking"</h3><p>The task ended immediately, but the window kept its "thinking" state. When a frame is held, Freefall's overlay is meant to show: <b>"Freefall can't check this page for password fields. Click into the page to continue."</b> That message appears on Freefall's overlay and is easy to miss.</p></li>
+</ol>
+<div class="callout info">✅ <b>This is a safety feature working, not a bug in your setup.</b> Your key, model, permissions and Whisper are all fine. Freefall chose not to send your screen rather than risk sending a password.</div>
+
+<div class="callout">🔬 <b>Update:</b> a second try failed the same way, even after clicking the page. The <a href="/analysis.html">Root cause</a> analysis found why: Chrome reports a broken text field, so the check always fails. <b>Use Safari.</b></div>
+<h2>🛠️ How to make it work</h2>
+<ol class="steps">
+<li><h3>👆 Click into the page, then ask again</h3><p>This is what Freefall's own message says to do. Click once on the page body (not the address bar), wait a second for Freefall's page check to finish, then hold <b>⌃ Control + Space</b> and say "refresh this page".</p></li>
+<li><h3>⌨️ Refresh yourself with ⌘R</h3><p>For a one-key action like refresh, pressing <b>⌘R</b> is faster than any agent.</p></li>
+<li><h3>🚗 Use Drive mode for browser tasks</h3><p>In Drive mode Chrome is brought to the front and focused, so Accessibility can read the page more reliably. It also fixes the address-bar Return prompt (see <a href="/tasks.html">Task log</a>).</p></li>
+<li><h3>🧭 Try Safari for web tasks</h3><p>Freefall reads Safari's address bar by its own identifier (<code>WEB_BROWSER_ADDRESS_AND_SEARCH_FIELD</code>), and Safari exposes its pages to Accessibility without the extra Chromium step. Chrome needs <code>AXManualAccessibility</code> turned on first.</p></li>
+<li><h3>🔒 Or use Private mode on one app</h3><p>Freefall → Settings › Privacy → <b>Private mode</b> shares only the windows of one app you pick. The password check then runs only on that app.</p></li>
+</ol>
+<div class="callout">🚫 <b>Don't</b> try to turn this protection off. It's what stops your passwords and bank logins from being sent to OpenAI in screenshots.</div>
+
+<h2>🧪 How to check it next time</h2>
+<pre><code># What happened to the last 3 requests
+python3 -c "import json;[print(t['state'],'|',t['title'],'|',t.get('notes')) for t in json.load(open('$HOME/Library/Application Support/Freefall/history.json'))[:3]]"
+
+# Is the brain healthy?
+tail -3 ~/Library/Logs/Freefall/brain.log
+#   brain listening … (provider=openai:gpt-6-luna decider=openai:gpt-6-luna)</code></pre>
+<p>If the note says <b>"frame held"</b>, it's this password rule: click into the app or page and ask again. Other "frame held" reasons you might see:</p>
+<table><tr><th>Note</th><th>Meaning</th><th>Fix</th></tr>
+<tr><td><code>the focused field in a web page could not be checked</code></td><td>This incident</td><td>Click into the page</td></tr>
+<tr><td><code>the web page is too large to check for password fields</code></td><td>The page has too many elements to scan</td><td>Click into a field</td></tr>
+<tr><td><code>the web page shows no content to Accessibility</code></td><td>The browser hides the page from Accessibility</td><td>Reload, or use Safari</td></tr>
+<tr><td><code>the focused element may be a password field and could not be checked</code></td><td>Same, in a normal app</td><td>Click into the app</td></tr>
+<tr><td><code>Accessibility is off, so password fields cannot be hidden</code></td><td>Permission lost</td><td>Turn on Accessibility for Freefall.app (see <a href="/freefall.html">Setup</a>)</td></tr></table>
+
+<h2>📚 Evidence</h2>
+<ul>
+<li><code>history.json</code> entry at 19:20:55: state <code>stopped</code>, duration 0.0 s, the note above</li>
+<li><code>brain.log</code>: <code>brain listening … (provider=openai:gpt-6-luna decider=openai:gpt-6-luna)</code>, no errors</li>
+<li>Freefall source: <code>app/Sources/FreefallClient/SecureFieldMask.swift</code> (hold reasons and overlay text), <code>src/freefall/server/session.py:1360</code> ("Nothing was done")</li>
+</ul>
+</main><footer>Incident on 21 Dec 2026, Freefall v0.3.0. · <a href="https://github.com/rifaterdemsahin/skydive-reverse">Source</a></footer></body></html>

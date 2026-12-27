@@ -1,0 +1,101 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Freefall Doctor Log · Skydive Reverse</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><nav><a class="brand" href="/">🪂 Skydive Reverse</a>
+<a href="/">🏠 Home</a>
+<a href="/freefall.html">🚀 Freefall setup</a>
+<a href="/verify.html">🧪 Verify</a>
+<a href="/doctor.html" class="on">🩺 Doctor log</a>
+<a href="/voice.html">🎙️ Voice</a>
+<a href="/shortcuts.html">⌨️ Shortcuts</a>
+<a href="/permissions.html">🔐 Permissions</a>
+<a href="/errors.html">🧯 Errors</a>
+<a href="/tasks.html">📋 Task log</a>
+<a href="/why.html">❓ Why</a>
+<a href="/refresh.html">📝 Refresh report</a>
+<a href="/analysis.html">🔬 Root cause</a>
+<a href="/fix.html">🩹 Report &amp; fix</a>
+<a href="/options.html">🧭 Options</a>
+<a href="/tokens.html">🪙 Token cap</a>
+<a href="/cost.html">💸 Cost</a>
+<a href="/luna.html">🟢 Luna vs Gemini</a>
+<a href="/buy.html">🛒 Buying OpenAI</a>
+<a href="/deepinfra.html">🏗️ DeepInfra</a>
+<a href="/install.html">🛠️ Install guide</a>
+<a href="/pros-cons.html">⚖️ Pros &amp; cons</a>
+<a href="/compare.html">🪂 vs Skydive</a>
+<a href="/capabilities.html">🧰 Capabilities</a>
+<a href="/usecases.html">💡 Use cases</a>
+</nav></header><main>
+<p class="tag">🩺 Versioned Freefall Doctor snapshots · Latest: v1 [2026-12-27 15:58:35 UTC]</p>
+<h1>🩺 Freefall Doctor Log</h1>
+<p class="lead">Every run of <code>./scripts/update-doctor-page.sh</code> executes <code>freefall doctor</code>, appends a new versioned snapshot surrounded by its UTC date, and rebuilds this page.</p>
+<pre><code>./scripts/update-doctor-page.sh</code></pre>
+<section class="card" style="margin-bottom:16px">
+  <h2><span class="tag ok">v1</span> [2026-12-27 15:58:35 UTC]</h2>
+  <pre><code>freefall 0.3.0 doctor
+
+Permissions of your terminal app, the app that runs this terminal (only for
+freefall run here):
+  Screen Recording  ok             capture
+  Input Monitoring  ok             user-input interrupt, Esc x2
+  Post events       ok             --live injection
+  Accessibility     ok             AX inspect, --live injection
+  Microphone        ok             --voice
+
+Freefall.app&#x27;s own permissions (recorded by the app just now,
+    /Applications/Freefall.app):
+  Screen Recording  ok
+  Accessibility     ok
+  Microphone        ok
+  Talk shortcut     ok
+
+Displays:
+  id 1 main: origin (0,0) 1728x1117 pt @2x
+  cursor at (828,810)
+
+Provider keys (env var names only, values never printed):
+  openai             missing (OPENAI_API_KEY)
+  anthropic          missing (ANTHROPIC_API_KEY | CLAUDE_API_KEY)
+  gemini             missing (GEMINI_API_KEY | GOOGLE_API_KEY)
+  openrouter         found in $OPENROUTER_API_KEY
+  deepseek           missing (DEEPSEEK_API_KEY)
+  vercel             missing (AI_GATEWAY_API_KEY)
+  openai-compatible  missing (OPENAI_COMPATIBLE_API_KEY)
+  typesafe           missing (TYPESAFE_API_KEY)
+  deepgram           missing (DEEPGRAM_API_KEY)
+
+Local OpenAI-compatible servers:
+  ollama             reachable at http://localhost:11434/v1 (14 models)
+  lmstudio           not running (http://localhost:1234/v1)
+  vllm               HTTP 404 (http://localhost:8000/v1)
+
+Data folder: /Users/rifaterdemsahin/.freefall (private, writable; mode 0700)
+  tasks.sqlite     20 KB  tasks, notes and history
+
+Configured: provider=openrouter:anthropic/claude-haiku-5.5
+  decider=openai:gpt-6-luna stt=openai:gpt-4o-mini-transcribe
+Selected model: openrouter:anthropic/claude-haiku-5.5. Its key
+  OPENROUTER_API_KEY is available here (from $OPENROUTER_API_KEY).
+Freefall.app uses ChatGPT plan, which needs no key.
+Brain on 127.0.0.1:8765: running
+Pointer lane: off (optional: FREEFALL_POINTER=dexter and
+  FREEFALL_DEXTER_URL=ws://host:port/ws)
+Voice (speech-to-text): openai:gpt-4o-mini-transcribe, audio is sent to
+  https://api.openai.com/v1, language auto (key missing)
+ChatGPT plan: Codex CLI at /Users/rifaterdemsahin/.local/bin/codex, signed in
+  with ChatGPT; use it with --provider chatgpt:
+Agent CLIs signed in on this Mac (their own status command only):
+  ChatGPT (codex): signed in; use provider chatgpt: (no API key)
+  Claude (claude): signed in; use an Anthropic API key (other apps may not use a
+    Claude plan)
+  Antigravity (agy): signed in; use a Gemini API key (no Antigravity route yet)
+
+Note: The safety checker openai:gpt-6-luna has no key, so Freefall uses the
+  offline &#x27;local&#x27; checker. That works; set OPENAI_API_KEY for a smarter one.
+
+To fix (1):
+  1. Voice uses openai:gpt-4o-mini-transcribe, which needs OPENAI_API_KEY. Set
+     it, or keep the voice on this Mac with a local Whisper server: --stt
+     whisper-local (README: Voice that stays on your Mac).</code></pre>
+</section>
+</main><footer>Updated [2026-12-27 15:58:35 UTC] · 1 version(s) recorded · <a href="https://github.com/rifaterdemsahin/skydive-reverse">Source</a></footer></body></html>
